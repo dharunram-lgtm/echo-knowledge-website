@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ECHO Knowledge — Local-First AI Knowledge Management for Windows</title>
+  
+  <meta name="description" content="ECHO Knowledge is a local-first AI knowledge management desktop application for Windows 11. Organize personal documents, explore semantic connections, query private data with grounded AI citations, and keep all files strictly on your local machine.">
+  <meta name="keywords" content="ECHO Knowledge, AI-powered knowledge management, Local-first AI knowledge management, AI document management software, Semantic document search, Personal knowledge management software, Windows AI desktop application, Tauri, SQLite, BYOK, Gemini, Groq">
+  <meta name="author" content="ECHO Knowledge Contributors">
+  <link rel="canonical" href="https://dharunram-lgtm.github.io/echo-knowledge-website/">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dharunram-lgtm.github.io/echo-knowledge-website/">
+  <meta property="og:title" content="ECHO Knowledge — Local-First AI Knowledge Management for Windows">
+  <meta property="og:description" content="Organize personal documents, explore knowledge graphs, perform semantic search, and get grounded answers from your private documents. Local-first architecture with SQLite and DPAPI credential protection.">
+  <meta property="og:image" content="https://dharunram-lgtm.github.io/echo-knowledge-website/assets/images/dashboard.png">
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://dharunram-lgtm.github.io/echo-knowledge-website/">
+  <meta name="twitter:title" content="ECHO Knowledge — Local-First AI Knowledge Management for Windows">
+  <meta name="twitter:description" content="A local-first AI knowledge management desktop app for Windows 11. SQLite local storage, semantic vector retrieval, and direct AI integration via BYOK.">
+  <meta name="twitter:image" content="https://dharunram-lgtm.github.io/echo-knowledge-website/assets/images/dashboard.png">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon.png">
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
+
+  <!-- Google Search Console Placeholder -->
+  <!-- <meta name="google-site-verification" content="GSC_VERIFICATION_TOKEN_PLACEHOLDER"> -->
+
+  <!-- Font loading: Geist Sans & Geist Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Structured Data: SoftwareApplication -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ECHO Knowledge",
+    "operatingSystem": "Windows 10, Windows 11 (64-bit)",
+    "applicationCategory": "ProductivityApplication",
+    "applicationSubCategory": "Knowledge Management",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "ECHO Knowledge is a local-first AI knowledge management application for Windows that organizes documents, runs local semantic searches, explores interactive concept graphs, and generates grounded AI answers with source citations.",
+    "softwareVersion": "1.2.0",
+    "downloadUrl": "https://github.com/dharunram-lgtm/Echo_Knowledge/releases",
+    "license": "https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/LICENSE",
+    "author": {
+      "@type": "Person",
+      "name": "dharunram-lgtm",
+      "url": "https://github.com/dharunram-lgtm"
+    }
+  }
+  </script>
+</head>
+<body>
+
+  <!-- Accessible Skip Link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Top Sticky Navigation -->
+  <header class="site-nav" role="banner">
+    <div class="container nav-container">
+      <a href="#" class="brand-link" aria-label="ECHO Knowledge Home">
+        <img src="assets/images/logo.svg" alt="ECHO Knowledge Logo" class="brand-logo" width="28" height="28">
+        <span class="brand-text">ECHO <span class="brand-badge">v1.2.0</span></span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="#product" class="nav-link">Product</a></li>
+          <li><a href="#features" class="nav-link">Features</a></li>
+          <li><a href="#showcase" class="nav-link">Screenshots</a></li>
+          <li><a href="#workflow" class="nav-link">How It Works</a></li>
+          <li><a href="#privacy" class="nav-link">Privacy</a></li>
+          <li><a href="#faq" class="nav-link">FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer" class="nav-github-link" aria-label="ECHO Knowledge on GitHub">
+          <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <a href="#download" class="btn btn-primary btn-sm">Download for Windows</a>
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu Drawer -->
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#product">Product</a>
+      <a href="#features">Features</a>
+      <a href="#showcase">Screenshots</a>
+      <a href="#workflow">How It Works</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+      <div class="mobile-actions">
+        <a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Explore on GitHub</a>
+        <a href="#download" class="btn btn-primary">Download for Windows</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+
+    <!-- =======================================================================
+         B. Hero Section
+         ======================================================================= -->
+    <section class="section hero-section">
+      <div class="container">
+        <div class="hero-content">
+          <div class="hero-pill">
+            <span class="hero-pill-status"></span>
+            <span>Windows 11 / 10 x64 · Tauri 2 & SQLite</span>
+          </div>
+
+          <h1 class="hero-title">
+            Your knowledge.<br>
+            Connected. Searchable. Intelligent.
+          </h1>
+
+          <p class="hero-description">
+            ECHO Knowledge is a local-first AI knowledge management application that helps you organize documents, explore relationships, search your knowledge base, and get grounded answers from your own information.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#download" class="btn btn-primary">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Download for Windows
+            </a>
+            <a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+              </svg>
+              Explore on GitHub
+            </a>
+          </div>
+
+          <div class="hero-meta">
+            <span>Free & Open Source (MIT)</span>
+            <span>•</span>
+            <span>No Account Required</span>
+            <span>•</span>
+            <span>Local SQLite Database</span>
+          </div>
+        </div>
+
+        <!-- Primary Framed Visual: Dashboard Screenshot -->
+        <div class="product-frame">
+          <div class="product-frame-header">
+            <div class="frame-controls">
+              <span class="frame-dot frame-dot-red"></span>
+              <span class="frame-dot frame-dot-yellow"></span>
+              <span class="frame-dot frame-dot-green"></span>
+            </div>
+            <span class="frame-title">ECHO Knowledge — Dashboard</span>
+          </div>
+          <img 
+            src="assets/images/dashboard.png" 
+            alt="ECHO Knowledge Desktop Application Dashboard showing document statistics, indexing status, AI provider readiness, and quick actions" 
+            class="product-frame-image"
+            width="1200"
+            height="720"
+            loading="eager"
+          >
+          <div class="product-frame-caption">
+            <span>ECHO Knowledge Desktop Runtime on Windows 11</span>
+            <span style="font-family: var(--font-mono); font-size: 0.75rem;">SQLite WAL Storage · Restrictive Tauri 2 Sandbox</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         C. Product Introduction
+         ======================================================================= -->
+    <section id="product" class="section section-secondary">
+      <div class="container">
+        <div class="concept-grid">
+          <div class="concept-prose">
+            <span class="section-label">Core Philosophy</span>
+            <h2 class="section-heading">Your documents are more than files.</h2>
+            <p>
+              Traditional document tools treat knowledge as isolated files trapped in folder directories. Most cloud AI services demand that you upload your private notes, research, and records to proprietary servers just to enable semantic search.
+            </p>
+            <p>
+              ECHO Knowledge bridges this gap. It turns raw PDFs, Markdown notes, and text files into an interconnected, queryable knowledge base stored in a local SQLite database on your own workstation.
+            </p>
+            <p>
+              When you query your data, ECHO performs local vector similarity retrieval and synthesizes answers using your own API key directly with Google Gemini or Groq. No developer-hosted proxy servers, no subscription lock-in, and zero telemetry.
+            </p>
+          </div>
+
+          <div class="concept-pillars">
+            <div class="pillar-item">
+              <div class="pillar-header">
+                <span class="pillar-number">01</span>
+                <h3 class="pillar-title">Physical Local Custody</h3>
+              </div>
+              <p class="pillar-desc">
+                Your document files, SQLite tables, chunk indexes, and chat sessions reside strictly in your Windows user profile under <code>%APPDATA%\com.echo.desktop\ECHO\</code>.
+              </p>
+            </div>
+
+            <div class="pillar-item">
+              <div class="pillar-header">
+                <span class="pillar-number">02</span>
+                <h3 class="pillar-title">Deterministic Deduplication</h3>
+              </div>
+              <p class="pillar-desc">
+                Every imported file is cryptographically hashed with SHA-256 before disk writing. Duplicate files are detected immediately to eliminate redundant indexing.
+              </p>
+            </div>
+
+            <div class="pillar-item">
+              <div class="pillar-header">
+                <span class="pillar-number">03</span>
+                <h3 class="pillar-title">Direct-to-Provider BYOK</h3>
+              </div>
+              <p class="pillar-desc">
+                Bring Your Own Key for Gemini or Groq. Outbound requests travel over encrypted HTTPS directly from your desktop runtime to official provider APIs.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         D. Feature Presentation
+         ======================================================================= -->
+    <section id="features" class="section">
+      <div class="container">
+        <div style="max-width: 680px; margin-bottom: 4rem;">
+          <span class="section-label">Verified Capabilities</span>
+          <h2 class="section-heading">Engineered for depth, speed, and privacy.</h2>
+          <p class="section-description">
+            ECHO Knowledge combines native desktop performance with high-precision semantic retrieval. Every capability is implemented directly in the desktop codebase.
+          </p>
+        </div>
+
+        <div class="features-container">
+          <!-- Split Feature 1: My Knowledge -->
+          <div class="feature-split">
+            <div class="feature-copy">
+              <span class="section-label">Document Ingestion</span>
+              <h3 class="feature-title">Structured document management and ingestion.</h3>
+              <p class="feature-description">
+                Import PDF, Markdown, and TXT files directly into a managed local vault. Text is automatically parsed, indexed, and cataloged with comprehensive metadata.
+              </p>
+              <ul class="feature-list">
+                <li class="feature-list-item">
+                  <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <span><strong>Supported formats:</strong> Text-based PDFs (.pdf), Markdown notes (.md), and plain text (.txt).</span>
+                </li>
+                <li class="feature-list-item">
+                  <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <span><strong>SHA-256 deduplication:</strong> Ingests only unique content, preventing storage bloat.</span>
+                </li>
+                <li class="feature-list-item">
+                  <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <span><strong>Safe document deletion:</strong> Accessible Fluent Design modal with explicit confirmation and cancellation guards.</span>
+                </li>
+              </ul>
+            </div>
+            <div class="feature-visual">
+              <div class="product-frame">
+                <div class="product-frame-header">
+                  <div class="frame-controls"><span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span></div>
+                  <span class="frame-title">My Knowledge — Document Library</span>
+                </div>
+                <img src="assets/images/my-knowledge.png" alt="My Knowledge view in ECHO showing imported documents, indexing indicators, and metadata preview" width="800" height="480" loading="lazy">
+              </div>
+            </div>
+          </div>
+
+          <!-- Split Feature 2: Collections Workspace -->
+          <div class="feature-split reverse">
+            <div class="feature-copy">
+              <span class="section-label">Organization</span>
+              <h3 class="feature-title">Persistent custom document collections.</h3>
+              <p class="feature-description">
+                Structure your documents into projects, topics, or research domains without duplicating files on disk.
+              </p>
+              <ul class="feature-list">
+                <li class="feature-list-item">
+                  <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <span><strong>Multi-collection membership:</strong> Associate a single document across multiple collections simultaneously.</span>
+                </li>
+                <li class="feature-list-item">
+                  <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <span><strong>In-collection text preview:</strong> Inspect extracted text and metadata directly within the collection interface.</span>
+                </li>
+                <li class="feature-list-item">
+                  <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <span><strong>Safe membership removal:</strong> Remove files from a collection without deleting the underlying document.</span>
+                </li>
+              </ul>
+            </div>
+            <div class="feature-visual">
+              <div class="product-frame">
+                <div class="product-frame-header">
+                  <div class="frame-controls"><span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span></div>
+                  <span class="frame-title">Collections — Custom Workspaces</span>
+                </div>
+                <img src="assets/images/collections.png" alt="Collections workspace displaying color-coded collections and in-collection document inspection" width="800" height="480" loading="lazy">
+              </div>
+            </div>
+          </div>
+
+          <!-- Split Feature 3: Interactive Knowledge Graph -->
+          <div class="feature-split">
+            <div class="feature-copy">
+              <span class="section-label">Concept Mapping</span>
+              <h3 class="feature-title">Interactive knowledge graph exploration.</h3>
+              <p class="feature-description">
+                Visualize conceptual relationships and discover cross-document connections on a zoomable, pannable graph canvas built with <code>@xyflow/react</code>.
+              </p>
+              <ul class="feature-list">
+                <li class="feature-list-item">
+                  <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <span><strong>Entity & concept mapping:</strong> View relationships between topics, extracted entities, and themes.</span>
+                </li>
+                <li class="feature-list-item">
+                  <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <span><strong>Persistent canvas layout:</strong> Coordinates and node positions are preserved across application sessions in SQLite.</span>
+                </li>
+                <li class="feature-list-item">
+                  <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <span><strong>Interactive inspector:</strong> Click any node to inspect connected passages and source documents.</span>
+                </li>
+              </ul>
+            </div>
+            <div class="feature-visual">
+              <div class="product-frame">
+                <div class="product-frame-header">
+                  <div class="frame-controls"><span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span></div>
+                  <span class="frame-title">Knowledge Graph — Concept Exploration</span>
+                </div>
+                <img src="assets/images/knowledge-graph.png" alt="Interactive knowledge graph canvas showing connected topics, entities, and relationships" width="800" height="480" loading="lazy">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Technical Pillars in Varied Editorial Grid -->
+        <div class="technical-grid">
+          <div class="technical-card">
+            <svg class="technical-icon" viewBox="0 0 24 24" fill="none">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <h4 class="technical-title">Semantic & Lexical Retrieval</h4>
+            <p class="technical-desc">
+              Execute immediate offline keyword search against local SQLite indexes, or use 768-dimensional vector cosine similarity computed locally to retrieve passages by contextual meaning.
+            </p>
+          </div>
+
+          <div class="technical-card">
+            <svg class="technical-icon" viewBox="0 0 24 24" fill="none">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <h4 class="technical-title">Grounded AI Answers & Citations</h4>
+            <p class="technical-desc">
+              Ask ECHO synthesizes responses strictly from retrieved document passages. Every answer includes verifiable source citations referencing exact file chunks.
+            </p>
+          </div>
+
+          <div class="technical-card">
+            <svg class="technical-icon" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <h4 class="technical-title">Windows DPAPI Credential Isolation</h4>
+            <p class="technical-desc">
+              Your API keys never touch JavaScript <code>localStorage</code> or plaintext configuration files. Credentials are saved directly to Windows Credential Manager.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         E. Actual Product Showcase (All 4 Exact Screenshots)
+         ======================================================================= -->
+    <section id="showcase" class="section section-secondary">
+      <div class="container">
+        <div class="showcase-header">
+          <span class="section-label">Product Showcase</span>
+          <h2 class="section-heading">Inspect the actual desktop application.</h2>
+          <p class="section-description">
+            Explore authentic Windows 11 Fluent interface captures from ECHO Knowledge. Every view is crafted for fast keyboard workflows and deep document intelligence.
+          </p>
+        </div>
+
+        <div class="showcase-tabs" role="tablist" aria-label="Product views">
+          <button type="button" class="showcase-tab active" role="tab" aria-selected="true" data-target="panel-dashboard">Dashboard</button>
+          <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-target="panel-myknowledge">My Knowledge</button>
+          <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-target="panel-collections">Collections</button>
+          <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-target="panel-graph">Knowledge Graph</button>
+        </div>
+
+        <div class="showcase-viewport">
+          <!-- Panel 1: Dashboard -->
+          <div class="showcase-panel active" id="panel-dashboard" role="tabpanel">
+            <div class="product-frame">
+              <div class="product-frame-header">
+                <div class="frame-controls"><span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span></div>
+                <span class="frame-title">Dashboard View</span>
+              </div>
+              <img src="assets/images/dashboard.png" alt="ECHO Knowledge central dashboard view" width="1200" height="720" loading="lazy">
+              <div class="product-frame-caption">
+                <span>The central dashboard displaying document statistics, indexing status, AI provider connectivity, and local storage information.</span>
+                <span style="font-family: var(--font-mono); font-size: 0.75rem;">docs/screenshots/dashboard.png</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2: My Knowledge -->
+          <div class="showcase-panel" id="panel-myknowledge" role="tabpanel">
+            <div class="product-frame">
+              <div class="product-frame-header">
+                <div class="frame-controls"><span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span></div>
+                <span class="frame-title">My Knowledge View</span>
+              </div>
+              <img src="assets/images/my-knowledge.png" alt="ECHO Knowledge document management library view" width="1200" height="720" loading="lazy">
+              <div class="product-frame-caption">
+                <span>Manage imported documents, inspect indexing status, organize topics, and access document previews.</span>
+                <span style="font-family: var(--font-mono); font-size: 0.75rem;">docs/screenshots/my-knowledge.png</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 3: Collections -->
+          <div class="showcase-panel" id="panel-collections" role="tabpanel">
+            <div class="product-frame">
+              <div class="product-frame-header">
+                <div class="frame-controls"><span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span></div>
+                <span class="frame-title">Collections Workspace View</span>
+              </div>
+              <img src="assets/images/collections.png" alt="ECHO Knowledge collections workspace view" width="1200" height="720" loading="lazy">
+              <div class="product-frame-caption">
+                <span>Organize documents into persistent custom collections and access their contents.</span>
+                <span style="font-family: var(--font-mono); font-size: 0.75rem;">docs/screenshots/collections.png</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 4: Knowledge Graph -->
+          <div class="showcase-panel" id="panel-graph" role="tabpanel">
+            <div class="product-frame">
+              <div class="product-frame-header">
+                <div class="frame-controls"><span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span></div>
+                <span class="frame-title">Knowledge Graph View</span>
+              </div>
+              <img src="assets/images/knowledge-graph.png" alt="ECHO Knowledge graph exploration canvas view" width="1200" height="720" loading="lazy">
+              <div class="product-frame-caption">
+                <span>Explore concepts, discover relationships, and visualize connections across your knowledge base.</span>
+                <span style="font-family: var(--font-mono); font-size: 0.75rem;">docs/screenshots/knowledge-graph.png</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         F. How It Works
+         ======================================================================= -->
+    <section id="workflow" class="section">
+      <div class="container">
+        <div style="max-width: 680px;">
+          <span class="section-label">Workflow Architecture</span>
+          <h2 class="section-heading">How ECHO processes your knowledge.</h2>
+          <p class="section-description">
+            A precise, five-stage pipeline that balances local storage guarantees with high-performance semantic intelligence.
+          </p>
+        </div>
+
+        <div class="workflow-grid">
+          <!-- Step 1 -->
+          <div class="workflow-step">
+            <span class="workflow-step-num">01</span>
+            <h3 class="workflow-step-title">Import Documents</h3>
+            <p class="workflow-step-desc">
+              Select files via native Windows picker. ECHO computes a SHA-256 hash to eliminate duplicates, then copies unique files to your managed local vault.
+            </p>
+            <span class="workflow-step-tag tag-local">Local Execution</span>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="workflow-step">
+            <span class="workflow-step-num">02</span>
+            <h3 class="workflow-step-title">Extract Text</h3>
+            <p class="workflow-step-desc">
+              Text is extracted natively from PDF text streams, Markdown files, or raw text files, storing parsed content and document metadata directly in SQLite.
+            </p>
+            <span class="workflow-step-tag tag-local">Local Execution</span>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="workflow-step">
+            <span class="workflow-step-num">03</span>
+            <h3 class="workflow-step-title">Chunk & Embed</h3>
+            <p class="workflow-step-desc">
+              Text is partitioned into semantic chunks. Using your configured Gemini API key, 768-dim embedding vectors are generated and stored locally in SQLite tables.
+            </p>
+            <span class="workflow-step-tag tag-cloud">Provider HTTPS Call</span>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="workflow-step">
+            <span class="workflow-step-num">04</span>
+            <h3 class="workflow-step-title">Retrieve Context</h3>
+            <p class="workflow-step-desc">
+              When querying, ECHO runs vector cosine similarity locally against stored embeddings to retrieve the top relevant passages without cloud dependency.
+            </p>
+            <span class="workflow-step-tag tag-local">Local Vector Search</span>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="workflow-step">
+            <span class="workflow-step-num">05</span>
+            <h3 class="workflow-step-title">Grounded Synthesis</h3>
+            <p class="workflow-step-desc">
+              Retrieved chunks are assembled into an augmented prompt sent directly to Gemini or Groq, returning an answer complete with verifiable source citations.
+            </p>
+            <span class="workflow-step-tag tag-cloud">Direct HTTPS Inference</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         G. Privacy and Architecture
+         ======================================================================= -->
+    <section id="privacy" class="section section-secondary">
+      <div class="container">
+        <div style="max-width: 680px;">
+          <span class="section-label">Privacy & Security</span>
+          <h2 class="section-heading">Your knowledge stays on your machine.</h2>
+          <p class="section-description">
+            ECHO Knowledge is architected from the ground up under a local-first security model. We do not operate cloud servers, and we never touch your data.
+          </p>
+        </div>
+
+        <div class="privacy-grid">
+          <div class="privacy-card">
+            <h3 class="privacy-card-title">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+              Local-First Physical Storage
+            </h3>
+            <p class="privacy-card-prose">
+              All documents, parsed text, chunk embeddings, tag relationships, and chat histories are saved to a local SQLite database in your personal Windows profile:
+            </p>
+            <pre class="code-snippet">%APPDATA%\com.echo.desktop\ECHO\
+├── database\echo.db       (SQLite with WAL mode)
+└── documents\imported\    (SHA-256 indexed vault)</pre>
+            <p class="privacy-card-prose" style="margin-top: 1rem; margin-bottom: 0;">
+              No cloud syncing, no background mirroring, and no telemetry pings.
+            </p>
+          </div>
+
+          <div class="privacy-card">
+            <h3 class="privacy-card-title">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              Native Credential Security (BYOK)
+            </h3>
+            <p class="privacy-card-prose">
+              ECHO uses a Bring Your Own Key (BYOK) model for Google Gemini and Groq. API keys are persisted strictly in the native Windows Credential Manager:
+            </p>
+            <pre class="code-snippet">Target: echo.knowledge.ai
+Protection: Windows Data Protection API (DPAPI)
+Storage: Windows Credential Vault (not plaintext)</pre>
+            <p class="privacy-card-prose" style="margin-top: 1rem;">
+              The React frontend only receives status booleans, preventing token exposure in browser memory.
+            </p>
+            <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/PRIVACY.md" target="_blank" rel="noopener noreferrer" class="doc-link">
+              Read our full Privacy & Security Specifications →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         H. Technology Stack
+         ======================================================================= -->
+    <section class="section">
+      <div class="container">
+        <div style="max-width: 680px;">
+          <span class="section-label">System Architecture</span>
+          <h2 class="section-heading">Built with modern systems technology.</h2>
+          <p class="section-description">
+            A high-performance desktop foundation combining Rust safety, SQLite reliability, and modern web ergonomics.
+          </p>
+        </div>
+
+        <div class="tech-grid">
+          <div class="tech-item">
+            <span class="tech-name">Tauri 2</span>
+            <span class="tech-role">Desktop Runtime</span>
+            <p class="tech-desc">Provides lightweight native windowing, secure IPC messaging, and Microsoft Edge WebView2 integration.</p>
+          </div>
+
+          <div class="tech-item">
+            <span class="tech-name">Rust</span>
+            <span class="tech-role">Backend Engine</span>
+            <p class="tech-desc">Handles filesystem operations, cryptographic SHA-256 hashing, DPAPI credential management, and provider communication.</p>
+          </div>
+
+          <div class="tech-item">
+            <span class="tech-name">SQLite (rusqlite)</span>
+            <span class="tech-role">Local Database</span>
+            <p class="tech-desc">Stores documents, chunks, vectors, collections, and graph layouts with Write-Ahead Logging (WAL) integrity.</p>
+          </div>
+
+          <div class="tech-item">
+            <span class="tech-name">React 19 & TypeScript</span>
+            <span class="tech-role">Presentation Layer</span>
+            <p class="tech-desc">Strictly typed user interface adhering to Windows 11 Fluent Design principles and responsive viewports.</p>
+          </div>
+
+          <div class="tech-item">
+            <span class="tech-name">@xyflow/react</span>
+            <span class="tech-role">Graph Visualization</span>
+            <p class="tech-desc">Powers the interactive, draggable, zoomable knowledge graph canvas with persisted node coordinates.</p>
+          </div>
+
+          <div class="tech-item">
+            <span class="tech-name">Vite 8</span>
+            <span class="tech-role">Build Pipeline</span>
+            <p class="tech-desc">Optimized frontend bundler ensuring rapid compilation, deterministic assets, and zero runtime overhead.</p>
+          </div>
+
+          <div class="tech-item">
+            <span class="tech-name">Google Gemini</span>
+            <span class="tech-role">Embeddings & Reasoning</span>
+            <p class="tech-desc">Direct HTTPS integration for text-embedding-004 vectors and gemini-1.5 generation using your personal key.</p>
+          </div>
+
+          <div class="tech-item">
+            <span class="tech-name">Groq</span>
+            <span class="tech-role">High-Speed Inference</span>
+            <p class="tech-desc">Ultra-low latency text generation with Llama 3.3 and Mixtral models for rapid synthesis and metadata tagging.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         I. Download Section
+         ======================================================================= -->
+    <section id="download" class="section section-secondary">
+      <div class="container">
+        <div class="download-box">
+          <span class="section-label">Windows Desktop Application</span>
+          <h2 class="download-title">Make your knowledge work for you.</h2>
+          <p class="download-desc">
+            Download the verified installer for Windows 11 and Windows 10 x64. Free, open source, and ready to index your private document library.
+          </p>
+
+          <div class="download-actions">
+            <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Download for Windows
+            </a>
+            <a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+              </svg>
+              View Source on GitHub
+            </a>
+          </div>
+
+          <div class="download-meta-table">
+            <div class="download-meta-row">
+              <span class="download-meta-label">Latest Release</span>
+              <span class="download-meta-val">v1.2.0 (Official GitHub Release)</span>
+            </div>
+            <div class="download-meta-row">
+              <span class="download-meta-label">Installer File</span>
+              <span class="download-meta-val">ECHO_Knowledge_Windows11_v1.2.0_x64-setup.exe</span>
+            </div>
+            <div class="download-meta-row">
+              <span class="download-meta-label">SHA-256 Checksum</span>
+              <span class="download-meta-val">B31E90B3C6E82FD4038E0C4784657B014478F8836EEE122BBC8EC3DD8991CAEF</span>
+            </div>
+            <div class="download-meta-row">
+              <span class="download-meta-label">System Requirements</span>
+              <span class="download-meta-val">Windows 11 (64-bit) or Windows 10 (Build 19041+)</span>
+            </div>
+            <div class="download-meta-row">
+              <span class="download-meta-label">License</span>
+              <span class="download-meta-val">MIT Open Source License</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         J. FAQ Section
+         ======================================================================= -->
+    <section id="faq" class="section">
+      <div class="container">
+        <div style="text-align: center; max-width: 680px; margin-left: auto; margin-right: auto;">
+          <span class="section-label">Answers</span>
+          <h2 class="section-heading">Frequently Asked Questions</h2>
+          <p class="section-description">
+            Direct, factual answers regarding pricing, architecture, and document compatibility based on the official FAQ documentation.
+          </p>
+        </div>
+
+        <div class="faq-list">
+          <!-- FAQ 1 -->
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Is ECHO Knowledge free and open source?</span>
+              <svg class="faq-icon" viewBox="0 0 24 24" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="faq-answer">
+              Yes. ECHO Knowledge is open-source software released under the MIT License. There are no paid subscription tiers, license keys, or commercial feature gates.
+            </div>
+          </div>
+
+          <!-- FAQ 2 -->
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Which operating systems are supported?</span>
+              <svg class="faq-icon" viewBox="0 0 24 24" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="faq-answer">
+              ECHO Knowledge currently targets 64-bit Windows 11 and Windows 10 (Build 19041+). It integrates with native Windows desktop components including Microsoft Edge WebView2, Windows Credential Manager (DPAPI), and Windows 11 Fluent design tokens. macOS and Linux builds are not packaged.
+            </div>
+          </div>
+
+          <!-- FAQ 3 -->
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Which document formats can I import?</span>
+              <svg class="faq-icon" viewBox="0 0 24 24" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="faq-answer">
+              ECHO Knowledge natively parses text-based PDF documents (<code>.pdf</code>), Markdown notes (<code>.md</code>), and plain text files (<code>.txt</code>).
+            </div>
+          </div>
+
+          <!-- FAQ 4 -->
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Does ECHO Knowledge support scanned or image-based PDFs?</span>
+              <svg class="faq-icon" viewBox="0 0 24 24" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="faq-answer">
+              No. Scanned documents or image-only PDFs require Optical Character Recognition (OCR), which is not supported in the current release. PDF documents must contain selectable, native text streams to be indexed.
+            </div>
+          </div>
+
+          <!-- FAQ 5 -->
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Does ECHO Knowledge work completely offline?</span>
+              <svg class="faq-icon" viewBox="0 0 24 24" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="faq-answer">
+              Yes, for local document storage, file previews, collection management, and keyword filename/text searches. Network connectivity is only utilized when calling configured AI provider APIs (Google Gemini or Groq) for generating vector embeddings and synthesizing answers.
+            </div>
+          </div>
+
+          <!-- FAQ 6 -->
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Which AI providers are supported and how does BYOK work?</span>
+              <svg class="faq-icon" viewBox="0 0 24 24" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="faq-answer">
+              ECHO supports Bring Your Own Key (BYOK) for Google Gemini (embeddings via text-embedding-004 and generation via gemini-1.5) and Groq (high-speed inference with Llama 3.3 and Mixtral). You provide your personal API key from Google AI Studio or Groq Console, and all outbound calls go directly to the provider over HTTPS.
+            </div>
+          </div>
+
+          <!-- FAQ 7 -->
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Where are my files and credentials stored?</span>
+              <svg class="faq-icon" viewBox="0 0 24 24" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="faq-answer">
+              Your files and SQLite database reside locally under <code>%APPDATA%\com.echo.desktop\ECHO\</code>. API keys are stored in the native Windows Credential Manager under the <code>echo.knowledge.ai</code> service namespace using DPAPI encryption. Keys are never stored in plaintext or web localStorage.
+            </div>
+          </div>
+
+          <!-- FAQ 8 -->
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Is there cloud synchronization across multiple devices?</span>
+              <svg class="faq-icon" viewBox="0 0 24 24" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="faq-answer">
+              No. In accordance with its local-first design philosophy, ECHO Knowledge stores all data locally in the user's Windows profile. There is no multi-device cloud synchronization or developer-hosted backend database.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =======================================================================
+       K. Footer
+       ======================================================================= -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="#" class="brand-link" aria-label="ECHO Knowledge Home">
+            <img src="assets/images/logo.svg" alt="ECHO Knowledge Logo" class="brand-logo" width="24" height="24">
+            <span class="brand-text">ECHO Knowledge</span>
+          </a>
+          <p>
+            Local-first AI knowledge management application for Windows 11. Connect, explore, and query your private document library with complete physical custody.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">Navigation</h4>
+          <ul class="footer-col-links">
+            <li><a href="#product">Product Concept</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#showcase">Product Showcase</a></li>
+            <li><a href="#workflow">How It Works</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">Documentation</h4>
+          <ul class="footer-col-links">
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Architecture</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/FEATURES.md" target="_blank" rel="noopener noreferrer">Features Guide</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy & Security</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/DEVELOPMENT.md" target="_blank" rel="noopener noreferrer">Development Guide</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/FAQ.md" target="_blank" rel="noopener noreferrer">Full FAQ</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">Project & Releases</h4>
+          <ul class="footer-col-links">
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases" target="_blank" rel="noopener noreferrer">All Releases</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer">Release Notes v1.2.0</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          <span>© 2026 ECHO Knowledge Contributors. Licensed under the <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">MIT License</a>.</span>
+        </div>
+        <div>
+          <span>Windows 11 Fluent Design · Built with Tauri 2, Rust & React</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script -->
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# robots.txt for ECHO Knowledge Official Website
+# Production GitHub Pages URL: https://dharunram-lgtm.github.io/echo-knowledge-website/
+
+User-agent: *
+Allow: /
+
+Sitemap: https://dharunram-lgtm.github.io/echo-knowledge-website/sitemap.xml
