@@ -4,65 +4,194 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ECHO Knowledge — Local-First AI Knowledge Management for Windows</title>
-  
-  <meta name="description" content="ECHO Knowledge is a local-first AI knowledge management desktop application for Windows 11. Organize personal documents, explore semantic connections, query private data with grounded AI citations, and keep all files strictly on your local machine.">
-  <meta name="keywords" content="ECHO Knowledge, AI-powered knowledge management, Local-first AI knowledge management, AI document management software, Semantic document search, Personal knowledge management software, Windows AI desktop application, Tauri, SQLite, BYOK, Gemini, Groq">
+
+  <meta name="description" content="ECHO Knowledge is a local-first AI knowledge management app for Windows. Organize PDF, Markdown, and TXT files, search them locally, and get cited AI answers.">
   <meta name="author" content="ECHO Knowledge Contributors">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#181819">
   <link rel="canonical" href="https://dharunram-lgtm.github.io/echo-knowledge-website/">
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ECHO Knowledge">
+  <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://dharunram-lgtm.github.io/echo-knowledge-website/">
   <meta property="og:title" content="ECHO Knowledge — Local-First AI Knowledge Management for Windows">
-  <meta property="og:description" content="Organize personal documents, explore knowledge graphs, perform semantic search, and get grounded answers from your private documents. Local-first architecture with SQLite and DPAPI credential protection.">
+  <meta property="og:description" content="Organize PDF, Markdown, and TXT documents in a private local vault on Windows, explore a knowledge graph, and get grounded AI answers with source citations.">
   <meta property="og:image" content="https://dharunram-lgtm.github.io/echo-knowledge-website/assets/images/dashboard.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="1050">
+  <meta property="og:image:alt" content="ECHO Knowledge dashboard showing document statistics, indexing status, and AI provider readiness">
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://dharunram-lgtm.github.io/echo-knowledge-website/">
   <meta name="twitter:title" content="ECHO Knowledge — Local-First AI Knowledge Management for Windows">
-  <meta name="twitter:description" content="A local-first AI knowledge management desktop app for Windows 11. SQLite local storage, semantic vector retrieval, and direct AI integration via BYOK.">
+  <meta name="twitter:description" content="A local-first AI knowledge management desktop app for Windows. Local SQLite storage, semantic retrieval, and direct AI integration via BYOK.">
   <meta name="twitter:image" content="https://dharunram-lgtm.github.io/echo-knowledge-website/assets/images/dashboard.png">
+  <meta name="twitter:image:alt" content="ECHO Knowledge dashboard showing document statistics, indexing status, and AI provider readiness">
 
   <!-- Favicons -->
-  <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon.png">
+  <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/images/favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/favicon.png">
   <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
-
-  <!-- Google Search Console Placeholder -->
-  <!-- <meta name="google-site-verification" content="GSC_VERIFICATION_TOKEN_PLACEHOLDER"> -->
 
   <!-- Font loading: Geist Sans & Geist Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+  <!-- LCP image hint -->
+  <link rel="preload" as="image" href="assets/images/dashboard.png" fetchpriority="high">
+
   <!-- Stylesheet -->
   <link rel="stylesheet" href="styles.css">
 
-  <!-- Structured Data: SoftwareApplication -->
+  <!-- Structured Data: SoftwareApplication, WebSite, FAQPage -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "ECHO Knowledge",
-    "operatingSystem": "Windows 10, Windows 11 (64-bit)",
-    "applicationCategory": "ProductivityApplication",
-    "applicationSubCategory": "Knowledge Management",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "ECHO Knowledge is a local-first AI knowledge management application for Windows that organizes documents, runs local semantic searches, explores interactive concept graphs, and generates grounded AI answers with source citations.",
-    "softwareVersion": "1.2.0",
-    "downloadUrl": "https://github.com/dharunram-lgtm/Echo_Knowledge/releases",
-    "license": "https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/LICENSE",
-    "author": {
-      "@type": "Person",
-      "name": "dharunram-lgtm",
-      "url": "https://github.com/dharunram-lgtm"
-    }
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://dharunram-lgtm.github.io/echo-knowledge-website/#website",
+        "url": "https://dharunram-lgtm.github.io/echo-knowledge-website/",
+        "name": "ECHO Knowledge",
+        "description": "Official website for ECHO Knowledge, a local-first AI knowledge management desktop application for Windows.",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://dharunram-lgtm.github.io/echo-knowledge-website/#author"
+        }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://dharunram-lgtm.github.io/echo-knowledge-website/#author",
+        "name": "dharunram-lgtm",
+        "url": "https://github.com/dharunram-lgtm"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://dharunram-lgtm.github.io/echo-knowledge-website/#software",
+        "name": "ECHO Knowledge",
+        "description": "A local-first AI knowledge management desktop application for Windows that organizes PDF, Markdown, and TXT documents, performs local semantic retrieval, visualizes an interactive knowledge graph, and generates grounded AI answers with source citations.",
+        "applicationCategory": "ProductivityApplication",
+        "applicationSubCategory": "Knowledge Management",
+        "operatingSystem": "Windows 10 (64-bit, Build 19041+), Windows 11 (64-bit)",
+        "softwareVersion": "1.2.0",
+        "url": "https://dharunram-lgtm.github.io/echo-knowledge-website/",
+        "downloadUrl": "https://github.com/dharunram-lgtm/Echo_Knowledge/releases",
+        "installUrl": "https://github.com/dharunram-lgtm/Echo_Knowledge/releases",
+        "image": "https://dharunram-lgtm.github.io/echo-knowledge-website/assets/images/dashboard.png",
+        "screenshot": [
+          "https://dharunram-lgtm.github.io/echo-knowledge-website/assets/images/dashboard.png",
+          "https://dharunram-lgtm.github.io/echo-knowledge-website/assets/images/my-knowledge.png",
+          "https://dharunram-lgtm.github.io/echo-knowledge-website/assets/images/collections.png",
+          "https://dharunram-lgtm.github.io/echo-knowledge-website/assets/images/knowledge-graph.png"
+        ],
+        "featureList": [
+          "Local document management for PDF, Markdown, and TXT files",
+          "Semantic and keyword search with locally stored embeddings",
+          "Interactive knowledge graph visualization",
+          "Grounded AI answers with source citations",
+          "Bring-your-own-key Gemini and Groq integration",
+          "Windows Credential Manager and DPAPI API key protection"
+        ],
+        "softwareRequirements": "64-bit Windows 10 Build 19041+ or Windows 11; Microsoft Edge WebView2; optional Gemini or Groq API key for AI features.",
+        "license": "https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/LICENSE",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@id": "https://dharunram-lgtm.github.io/echo-knowledge-website/#author"
+        },
+        "sameAs": [
+          "https://github.com/dharunram-lgtm/Echo_Knowledge"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://dharunram-lgtm.github.io/echo-knowledge-website/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is ECHO Knowledge free and open source?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. ECHO Knowledge is open-source software released under the MIT License. There are no paid subscription tiers, license keys, or commercial feature gates. AI features use your own Gemini or Groq API key, so provider usage is subject to that provider's terms and quotas."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which operating systems are supported?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ECHO Knowledge targets 64-bit Windows 11 and Windows 10 (Build 19041+). It uses native Windows components including Microsoft Edge WebView2, Windows Credential Manager (DPAPI), and Windows 11 Fluent design. macOS and Linux builds are not packaged."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which document formats can I import?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ECHO Knowledge parses text-based PDF documents (.pdf), Markdown notes (.md), and plain text files (.txt). PDFs must contain selectable text; scanned or image-only PDFs are not supported."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does ECHO Knowledge support scanned or image-based PDFs?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Scanned documents and image-only PDFs require optical character recognition (OCR), which is not included in the current release. PDFs must contain selectable text streams to be extracted and indexed."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use ECHO Knowledge offline or without an API key?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, for document import, local storage, previews, collections, and keyword search. Semantic search and embeddings require a Gemini key, grounded AI answers require a Gemini or Groq key, and all three require a network connection, because those requests go directly to the provider."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which AI providers are supported and how does BYOK work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ECHO Knowledge supports Bring Your Own Key (BYOK) for Google Gemini (embeddings via gemini-embedding-001 and generation via Gemini 3.5 Flash by default) and Groq (inference with models such as GPT-OSS 20B, Llama 3.3, and Mixtral). You provide a personal API key from Google AI Studio or Groq Console, and outbound requests go directly to the provider over HTTPS. Usage is subject to the provider's terms, quotas, and any charges."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where are my files and credentials stored?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Your files and SQLite database reside locally under %APPDATA%\\com.echo.desktop\\ECHO\\. API keys are stored in Windows Credential Manager under the echo.knowledge.ai service namespace using DPAPI encryption. Keys are never stored in plaintext or browser localStorage."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is there cloud synchronization across multiple devices?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. ECHO Knowledge stores all data in your local Windows user profile. There is no multi-device cloud synchronization, developer-hosted backend database, or account system."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does ECHO Knowledge send my documents to the cloud?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Only when you use AI features. ECHO sends the relevant text chunks and prompt directly to Google Gemini or Groq over HTTPS; requests do not pass through a developer-operated server. Document storage, previews, and keyword search stay on your PC."
+            }
+          }
+        ]
+      }
+    ]
   }
   </script>
 </head>
@@ -74,8 +203,8 @@
   <!-- Top Sticky Navigation -->
   <header class="site-nav" role="banner">
     <div class="container nav-container">
-      <a href="#" class="brand-link" aria-label="ECHO Knowledge Home">
-        <img src="assets/images/logo.svg" alt="ECHO Knowledge Logo" class="brand-logo" width="28" height="28">
+      <a href="./" class="brand-link" aria-label="ECHO Knowledge home">
+        <img src="assets/images/logo.svg" alt="ECHO Knowledge" class="brand-logo" width="28" height="28">
         <span class="brand-text">ECHO <span class="brand-badge">v1.2.0</span></span>
       </a>
 
@@ -98,7 +227,7 @@
           <span>GitHub</span>
         </a>
         <a href="#download" class="btn btn-primary btn-sm">Download for Windows</a>
-        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="3" y1="12" x2="21" y2="12"></line>
             <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -123,7 +252,7 @@
     </div>
   </header>
 
-  <main id="main-content">
+  <main id="main-content" tabindex="-1">
 
     <!-- =======================================================================
          B. Hero Section
@@ -133,16 +262,16 @@
         <div class="hero-content">
           <div class="hero-pill">
             <span class="hero-pill-status"></span>
-            <span>Windows 11 / 10 x64 · Tauri 2 & SQLite</span>
+            <span>Windows 11 / 10 x64 · Local-first · Tauri 2 + SQLite</span>
           </div>
 
           <h1 class="hero-title">
-            Your knowledge.<br>
-            Connected. Searchable. Intelligent.
+            Local-first AI knowledge<br>
+            management for Windows.
           </h1>
 
           <p class="hero-description">
-            ECHO Knowledge is a local-first AI knowledge management application that helps you organize documents, explore relationships, search your knowledge base, and get grounded answers from your own information.
+            ECHO Knowledge turns your PDF, Markdown, and TXT files into a private, searchable knowledge base on Windows — with semantic retrieval, a visual knowledge graph, and grounded AI answers with citations.
           </p>
 
           <div class="hero-actions">
@@ -181,13 +310,15 @@
             </div>
             <span class="frame-title">ECHO Knowledge — Dashboard</span>
           </div>
-          <img 
-            src="assets/images/dashboard.png" 
-            alt="ECHO Knowledge Desktop Application Dashboard showing document statistics, indexing status, AI provider readiness, and quick actions" 
+          <img
+            src="assets/images/dashboard.png"
+            alt="ECHO Knowledge dashboard showing document statistics, indexing status, AI provider readiness, and quick actions"
             class="product-frame-image"
-            width="1200"
-            height="720"
+            width="1920"
+            height="1050"
             loading="eager"
+            fetchpriority="high"
+            decoding="async"
           >
           <div class="product-frame-caption">
             <span>ECHO Knowledge Desktop Runtime on Windows 11</span>
@@ -205,23 +336,24 @@
         <div class="concept-grid">
           <div class="concept-prose">
             <span class="section-label">Core Philosophy</span>
-            <h2 class="section-heading">Your documents are more than files.</h2>
+            <h2 class="section-heading">Your documents, connected into a private knowledge base.</h2>
             <p>
-              Traditional document tools treat knowledge as isolated files trapped in folder directories. Most cloud AI services demand that you upload your private notes, research, and records to proprietary servers just to enable semantic search.
+              Traditional document tools leave knowledge scattered across folders. Many cloud AI services also ask you to upload private notes, research, and records to proprietary servers just to enable semantic search.
             </p>
             <p>
-              ECHO Knowledge bridges this gap. It turns raw PDFs, Markdown notes, and text files into an interconnected, queryable knowledge base stored in a local SQLite database on your own workstation.
+              ECHO Knowledge is a local-first AI knowledge management app for Windows that turns PDF, Markdown, and TXT files into an interconnected, queryable knowledge base stored in SQLite on your own PC.
             </p>
             <p>
-              When you query your data, ECHO performs local vector similarity retrieval and synthesizes answers using your own API key directly with Google Gemini or Groq. No developer-hosted proxy servers, no subscription lock-in, and zero telemetry.
+              Semantic retrieval runs locally against stored embeddings. When you ask a question, ECHO sends the retrieved passages and your question to Google Gemini or Groq using your own API key — never through a developer-hosted proxy. No subscription lock-in, no account required, and no telemetry.
             </p>
+            <a href="documentation/" class="text-link">Read the getting started guide →</a>
           </div>
 
           <div class="concept-pillars">
             <div class="pillar-item">
               <div class="pillar-header">
                 <span class="pillar-number">01</span>
-                <h3 class="pillar-title">Physical Local Custody</h3>
+                <h3 class="pillar-title">Local document custody</h3>
               </div>
               <p class="pillar-desc">
                 Your document files, SQLite tables, chunk indexes, and chat sessions reside strictly in your Windows user profile under <code>%APPDATA%\com.echo.desktop\ECHO\</code>.
@@ -231,7 +363,7 @@
             <div class="pillar-item">
               <div class="pillar-header">
                 <span class="pillar-number">02</span>
-                <h3 class="pillar-title">Deterministic Deduplication</h3>
+                <h3 class="pillar-title">SHA-256 deduplication</h3>
               </div>
               <p class="pillar-desc">
                 Every imported file is cryptographically hashed with SHA-256 before disk writing. Duplicate files are detected immediately to eliminate redundant indexing.
@@ -241,7 +373,7 @@
             <div class="pillar-item">
               <div class="pillar-header">
                 <span class="pillar-number">03</span>
-                <h3 class="pillar-title">Direct-to-Provider BYOK</h3>
+                <h3 class="pillar-title">Direct-to-provider BYOK</h3>
               </div>
               <p class="pillar-desc">
                 Bring Your Own Key for Gemini or Groq. Outbound requests travel over encrypted HTTPS directly from your desktop runtime to official provider APIs.
@@ -261,7 +393,7 @@
           <span class="section-label">Verified Capabilities</span>
           <h2 class="section-heading">Engineered for depth, speed, and privacy.</h2>
           <p class="section-description">
-            ECHO Knowledge combines native desktop performance with high-precision semantic retrieval. Every capability is implemented directly in the desktop codebase.
+            ECHO Knowledge combines native Windows performance with precise local retrieval. Every capability below is implemented in the desktop application, with AI features using your own provider key.
           </p>
         </div>
 
@@ -270,14 +402,14 @@
           <div class="feature-split">
             <div class="feature-copy">
               <span class="section-label">Document Ingestion</span>
-              <h3 class="feature-title">Structured document management and ingestion.</h3>
+              <h3 class="feature-title">Document management and local ingestion.</h3>
               <p class="feature-description">
-                Import PDF, Markdown, and TXT files directly into a managed local vault. Text is automatically parsed, indexed, and cataloged with comprehensive metadata.
+                Import PDF, Markdown, and TXT files into a managed local vault. ECHO extracts text, records metadata, and catalogs each document in SQLite; with a Gemini key configured, it also generates embeddings for semantic search.
               </p>
               <ul class="feature-list">
                 <li class="feature-list-item">
                   <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span><strong>Supported formats:</strong> Text-based PDFs (.pdf), Markdown notes (.md), and plain text (.txt).</span>
+                  <span><strong>Supported formats:</strong> Text-based PDFs (.pdf), Markdown notes (.md), and plain text (.txt). Scanned PDFs without selectable text are not supported.</span>
                 </li>
                 <li class="feature-list-item">
                   <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -295,7 +427,7 @@
                   <div class="frame-controls"><span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span></div>
                   <span class="frame-title">My Knowledge — Document Library</span>
                 </div>
-                <img src="assets/images/my-knowledge.png" alt="My Knowledge view in ECHO showing imported documents, indexing indicators, and metadata preview" width="800" height="480" loading="lazy">
+                <img src="assets/images/my-knowledge.png" alt="My Knowledge view in ECHO showing imported documents, indexing indicators, and metadata preview" width="1920" height="1050" loading="lazy" decoding="async">
               </div>
             </div>
           </div>
@@ -304,7 +436,7 @@
           <div class="feature-split reverse">
             <div class="feature-copy">
               <span class="section-label">Organization</span>
-              <h3 class="feature-title">Persistent custom document collections.</h3>
+              <h3 class="feature-title">Persistent document collections.</h3>
               <p class="feature-description">
                 Structure your documents into projects, topics, or research domains without duplicating files on disk.
               </p>
@@ -329,7 +461,7 @@
                   <div class="frame-controls"><span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span></div>
                   <span class="frame-title">Collections — Custom Workspaces</span>
                 </div>
-                <img src="assets/images/collections.png" alt="Collections workspace displaying color-coded collections and in-collection document inspection" width="800" height="480" loading="lazy">
+                <img src="assets/images/collections.png" alt="Collections workspace displaying color-coded collections and in-collection document inspection" width="1920" height="1050" loading="lazy" decoding="async">
               </div>
             </div>
           </div>
@@ -363,7 +495,7 @@
                   <div class="frame-controls"><span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span></div>
                   <span class="frame-title">Knowledge Graph — Concept Exploration</span>
                 </div>
-                <img src="assets/images/knowledge-graph.png" alt="Interactive knowledge graph canvas showing connected topics, entities, and relationships" width="800" height="480" loading="lazy">
+                <img src="assets/images/knowledge-graph.png" alt="Interactive knowledge graph canvas showing connected topics, entities, and relationships" width="1920" height="1050" loading="lazy" decoding="async">
               </div>
             </div>
           </div>
@@ -376,9 +508,9 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <h4 class="technical-title">Semantic & Lexical Retrieval</h4>
+            <h3 class="technical-title">Semantic and keyword search</h3>
             <p class="technical-desc">
-              Execute immediate offline keyword search against local SQLite indexes, or use 768-dimensional vector cosine similarity computed locally to retrieve passages by contextual meaning.
+              Run instant offline keyword and filename search against local SQLite indexes, then use locally stored embedding vectors and cosine similarity to retrieve passages by meaning.
             </p>
           </div>
 
@@ -386,9 +518,9 @@
             <svg class="technical-icon" viewBox="0 0 24 24" fill="none">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
             </svg>
-            <h4 class="technical-title">Grounded AI Answers & Citations</h4>
+            <h3 class="technical-title">Grounded AI answers with citations</h3>
             <p class="technical-desc">
-              Ask ECHO synthesizes responses strictly from retrieved document passages. Every answer includes verifiable source citations referencing exact file chunks.
+              When you ask a question, ECHO assembles retrieved passages into a prompt for Gemini or Groq. Answers include verifiable citations to the source documents and chunks used.
             </p>
           </div>
 
@@ -397,9 +529,9 @@
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
               <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
-            <h4 class="technical-title">Windows DPAPI Credential Isolation</h4>
+            <h3 class="technical-title">Windows Credential Manager protection</h3>
             <p class="technical-desc">
-              Your API keys never touch JavaScript <code>localStorage</code> or plaintext configuration files. Credentials are saved directly to Windows Credential Manager.
+              API keys never touch JavaScript <code>localStorage</code>, cookies, or plaintext configuration files. Credentials are saved in Windows Credential Manager with DPAPI encryption.
             </p>
           </div>
         </div>
@@ -413,28 +545,28 @@
       <div class="container">
         <div class="showcase-header">
           <span class="section-label">Product Showcase</span>
-          <h2 class="section-heading">Inspect the actual desktop application.</h2>
+          <h2 class="section-heading">See the actual Windows desktop application.</h2>
           <p class="section-description">
-            Explore authentic Windows 11 Fluent interface captures from ECHO Knowledge. Every view is crafted for fast keyboard workflows and deep document intelligence.
+            Explore authentic Windows 11 Fluent interface captures from ECHO Knowledge. Every view is designed for fast keyboard workflows and deep document exploration.
           </p>
         </div>
 
         <div class="showcase-tabs" role="tablist" aria-label="Product views">
-          <button type="button" class="showcase-tab active" role="tab" aria-selected="true" data-target="panel-dashboard">Dashboard</button>
-          <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-target="panel-myknowledge">My Knowledge</button>
-          <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-target="panel-collections">Collections</button>
-          <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-target="panel-graph">Knowledge Graph</button>
+          <button type="button" class="showcase-tab active" id="tab-dashboard" role="tab" aria-selected="true" aria-controls="panel-dashboard" tabindex="0" data-target="panel-dashboard">Dashboard</button>
+          <button type="button" class="showcase-tab" id="tab-myknowledge" role="tab" aria-selected="false" aria-controls="panel-myknowledge" tabindex="-1" data-target="panel-myknowledge">My Knowledge</button>
+          <button type="button" class="showcase-tab" id="tab-collections" role="tab" aria-selected="false" aria-controls="panel-collections" tabindex="-1" data-target="panel-collections">Collections</button>
+          <button type="button" class="showcase-tab" id="tab-graph" role="tab" aria-selected="false" aria-controls="panel-graph" tabindex="-1" data-target="panel-graph">Knowledge Graph</button>
         </div>
 
         <div class="showcase-viewport">
           <!-- Panel 1: Dashboard -->
-          <div class="showcase-panel active" id="panel-dashboard" role="tabpanel">
+          <div class="showcase-panel active" id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard" tabindex="0">
             <div class="product-frame">
               <div class="product-frame-header">
                 <div class="frame-controls"><span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span></div>
                 <span class="frame-title">Dashboard View</span>
               </div>
-              <img src="assets/images/dashboard.png" alt="ECHO Knowledge central dashboard view" width="1200" height="720" loading="lazy">
+              <img src="assets/images/dashboard.png" alt="ECHO Knowledge central dashboard with document statistics, indexing status, and AI provider readiness" width="1920" height="1050" loading="lazy" decoding="async">
               <div class="product-frame-caption">
                 <span>The central dashboard displaying document statistics, indexing status, AI provider connectivity, and local storage information.</span>
                 <span style="font-family: var(--font-mono); font-size: 0.75rem;">docs/screenshots/dashboard.png</span>
@@ -443,13 +575,13 @@
           </div>
 
           <!-- Panel 2: My Knowledge -->
-          <div class="showcase-panel" id="panel-myknowledge" role="tabpanel">
+          <div class="showcase-panel" id="panel-myknowledge" role="tabpanel" aria-labelledby="tab-myknowledge" tabindex="0">
             <div class="product-frame">
               <div class="product-frame-header">
                 <div class="frame-controls"><span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span></div>
                 <span class="frame-title">My Knowledge View</span>
               </div>
-              <img src="assets/images/my-knowledge.png" alt="ECHO Knowledge document management library view" width="1200" height="720" loading="lazy">
+              <img src="assets/images/my-knowledge.png" alt="ECHO Knowledge document library showing imported PDF, Markdown, and TXT files with indexing status" width="1920" height="1050" loading="lazy" decoding="async">
               <div class="product-frame-caption">
                 <span>Manage imported documents, inspect indexing status, organize topics, and access document previews.</span>
                 <span style="font-family: var(--font-mono); font-size: 0.75rem;">docs/screenshots/my-knowledge.png</span>
@@ -458,13 +590,13 @@
           </div>
 
           <!-- Panel 3: Collections -->
-          <div class="showcase-panel" id="panel-collections" role="tabpanel">
+          <div class="showcase-panel" id="panel-collections" role="tabpanel" aria-labelledby="tab-collections" tabindex="0">
             <div class="product-frame">
               <div class="product-frame-header">
                 <div class="frame-controls"><span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span></div>
                 <span class="frame-title">Collections Workspace View</span>
               </div>
-              <img src="assets/images/collections.png" alt="ECHO Knowledge collections workspace view" width="1200" height="720" loading="lazy">
+              <img src="assets/images/collections.png" alt="ECHO Knowledge collections workspace with custom document groups and previews" width="1920" height="1050" loading="lazy" decoding="async">
               <div class="product-frame-caption">
                 <span>Organize documents into persistent custom collections and access their contents.</span>
                 <span style="font-family: var(--font-mono); font-size: 0.75rem;">docs/screenshots/collections.png</span>
@@ -473,13 +605,13 @@
           </div>
 
           <!-- Panel 4: Knowledge Graph -->
-          <div class="showcase-panel" id="panel-graph" role="tabpanel">
+          <div class="showcase-panel" id="panel-graph" role="tabpanel" aria-labelledby="tab-graph" tabindex="0">
             <div class="product-frame">
               <div class="product-frame-header">
                 <div class="frame-controls"><span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span></div>
                 <span class="frame-title">Knowledge Graph View</span>
               </div>
-              <img src="assets/images/knowledge-graph.png" alt="ECHO Knowledge graph exploration canvas view" width="1200" height="720" loading="lazy">
+              <img src="assets/images/knowledge-graph.png" alt="ECHO Knowledge interactive graph canvas showing connected concepts and source documents" width="1920" height="1050" loading="lazy" decoding="async">
               <div class="product-frame-caption">
                 <span>Explore concepts, discover relationships, and visualize connections across your knowledge base.</span>
                 <span style="font-family: var(--font-mono); font-size: 0.75rem;">docs/screenshots/knowledge-graph.png</span>
@@ -499,7 +631,7 @@
           <span class="section-label">Workflow Architecture</span>
           <h2 class="section-heading">How ECHO processes your knowledge.</h2>
           <p class="section-description">
-            A precise, five-stage pipeline that balances local storage guarantees with high-performance semantic intelligence.
+            A five-stage pipeline that keeps storage and retrieval local while using your own AI provider for embeddings and synthesis.
           </p>
         </div>
 
@@ -519,7 +651,7 @@
             <span class="workflow-step-num">02</span>
             <h3 class="workflow-step-title">Extract Text</h3>
             <p class="workflow-step-desc">
-              Text is extracted natively from PDF text streams, Markdown files, or raw text files, storing parsed content and document metadata directly in SQLite.
+              Text is extracted locally from text-based PDFs, Markdown files, or TXT files. Parsed content and document metadata are stored directly in SQLite.
             </p>
             <span class="workflow-step-tag tag-local">Local Execution</span>
           </div>
@@ -529,7 +661,7 @@
             <span class="workflow-step-num">03</span>
             <h3 class="workflow-step-title">Chunk & Embed</h3>
             <p class="workflow-step-desc">
-              Text is partitioned into semantic chunks. Using your configured Gemini API key, 768-dim embedding vectors are generated and stored locally in SQLite tables.
+              Text is split into semantic chunks. With a Gemini API key configured, embedding vectors are generated and stored locally in SQLite tables.
             </p>
             <span class="workflow-step-tag tag-cloud">Provider HTTPS Call</span>
           </div>
@@ -539,7 +671,7 @@
             <span class="workflow-step-num">04</span>
             <h3 class="workflow-step-title">Retrieve Context</h3>
             <p class="workflow-step-desc">
-              When querying, ECHO runs vector cosine similarity locally against stored embeddings to retrieve the top relevant passages without cloud dependency.
+              At query time, ECHO runs cosine similarity locally against stored embeddings to select the most relevant passages for your question.
             </p>
             <span class="workflow-step-tag tag-local">Local Vector Search</span>
           </div>
@@ -549,7 +681,7 @@
             <span class="workflow-step-num">05</span>
             <h3 class="workflow-step-title">Grounded Synthesis</h3>
             <p class="workflow-step-desc">
-              Retrieved chunks are assembled into an augmented prompt sent directly to Gemini or Groq, returning an answer complete with verifiable source citations.
+              Retrieved chunks are assembled into an augmented prompt sent directly to Gemini or Groq, returning an answer with verifiable source citations.
             </p>
             <span class="workflow-step-tag tag-cloud">Direct HTTPS Inference</span>
           </div>
@@ -564,9 +696,9 @@
       <div class="container">
         <div style="max-width: 680px;">
           <span class="section-label">Privacy & Security</span>
-          <h2 class="section-heading">Your knowledge stays on your machine.</h2>
+          <h2 class="section-heading">Your documents stay on your machine.</h2>
           <p class="section-description">
-            ECHO Knowledge is architected from the ground up under a local-first security model. We do not operate cloud servers, and we never touch your data.
+            ECHO Knowledge is built on a local-first security model. We do not operate cloud servers or receive your files. AI-assisted features call your chosen provider directly, using your key.
           </p>
         </div>
 
@@ -574,10 +706,10 @@
           <div class="privacy-card">
             <h3 class="privacy-card-title">
               <svg viewBox="0 0 24 24" fill="none"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-              Local-First Physical Storage
+              Local-first storage
             </h3>
             <p class="privacy-card-prose">
-              All documents, parsed text, chunk embeddings, tag relationships, and chat histories are saved to a local SQLite database in your personal Windows profile:
+              Documents, extracted text, embeddings, collections, graph layouts, and chat history are saved to a local SQLite database and vault in your Windows profile:
             </p>
             <pre class="code-snippet">%APPDATA%\com.echo.desktop\ECHO\
 ├── database\echo.db       (SQLite with WAL mode)
@@ -590,7 +722,7 @@
           <div class="privacy-card">
             <h3 class="privacy-card-title">
               <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-              Native Credential Security (BYOK)
+              Native credential security (BYOK)
             </h3>
             <p class="privacy-card-prose">
               ECHO uses a Bring Your Own Key (BYOK) model for Google Gemini and Groq. API keys are persisted strictly in the native Windows Credential Manager:
@@ -599,13 +731,22 @@
 Protection: Windows Data Protection API (DPAPI)
 Storage: Windows Credential Vault (not plaintext)</pre>
             <p class="privacy-card-prose" style="margin-top: 1rem;">
-              The React frontend only receives status booleans, preventing token exposure in browser memory.
+              The React frontend receives only credential status, never the key itself. Keys are never written to SQLite, cookies, or browser <code>localStorage</code>.
             </p>
-            <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/PRIVACY.md" target="_blank" rel="noopener noreferrer" class="doc-link">
-              Read our full Privacy & Security Specifications →
-            </a>
+            <div class="privacy-links">
+              <a href="privacy/" class="doc-link">
+                Read the privacy and data-flow guide →
+              </a>
+              <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/PRIVACY.md" target="_blank" rel="noopener noreferrer" class="doc-link">
+                Official privacy specification →
+              </a>
+            </div>
           </div>
         </div>
+
+        <p class="privacy-note">
+          <strong>What leaves your device:</strong> No document content leaves your PC for local storage, keyword search, previews, or collection management. When you use AI features — embeddings, automated tagging, or Ask ECHO — the relevant text chunks and prompt are sent over HTTPS directly to Google Gemini or Groq. <a href="privacy/">See the full data-flow guide →</a>
+        </p>
       </div>
     </section>
 
@@ -616,9 +757,9 @@ Storage: Windows Credential Vault (not plaintext)</pre>
       <div class="container">
         <div style="max-width: 680px;">
           <span class="section-label">System Architecture</span>
-          <h2 class="section-heading">Built with modern systems technology.</h2>
+          <h2 class="section-heading">Built on a modern Windows desktop stack.</h2>
           <p class="section-description">
-            A high-performance desktop foundation combining Rust safety, SQLite reliability, and modern web ergonomics.
+            A high-performance foundation combining Rust safety, SQLite reliability, React ergonomics, and Tauri 2's native WebView2 runtime.
           </p>
         </div>
 
@@ -662,15 +803,18 @@ Storage: Windows Credential Vault (not plaintext)</pre>
           <div class="tech-item">
             <span class="tech-name">Google Gemini</span>
             <span class="tech-role">Embeddings & Reasoning</span>
-            <p class="tech-desc">Direct HTTPS integration for text-embedding-004 vectors and gemini-1.5 generation using your personal key.</p>
+            <p class="tech-desc">Direct HTTPS integration for gemini-embedding-001 vectors and Gemini 3.5 Flash generation by default, using your personal key.</p>
           </div>
 
           <div class="tech-item">
             <span class="tech-name">Groq</span>
             <span class="tech-role">High-Speed Inference</span>
-            <p class="tech-desc">Ultra-low latency text generation with Llama 3.3 and Mixtral models for rapid synthesis and metadata tagging.</p>
+            <p class="tech-desc">Low-latency text generation with GPT-OSS 20B by default, plus Llama 3.3, Mixtral, and other Groq models using your personal key.</p>
           </div>
         </div>
+        <p class="tech-note">
+          AI features are optional. Document management, previews, collections, and keyword search work without a Gemini or Groq key.
+        </p>
       </div>
     </section>
 
@@ -683,7 +827,7 @@ Storage: Windows Credential Vault (not plaintext)</pre>
           <span class="section-label">Windows Desktop Application</span>
           <h2 class="download-title">Make your knowledge work for you.</h2>
           <p class="download-desc">
-            Download the verified installer for Windows 11 and Windows 10 x64. Free, open source, and ready to index your private document library.
+            Download the official installer for 64-bit Windows 11 and Windows 10. Free and open source under the MIT License, with no account required.
           </p>
 
           <div class="download-actions">
@@ -703,10 +847,14 @@ Storage: Windows Credential Vault (not plaintext)</pre>
             </a>
           </div>
 
+          <p class="download-note">
+            AI features require your own Gemini or Groq API key. Provider usage, quotas, and any charges are governed by your provider account.
+          </p>
+
           <div class="download-meta-table">
             <div class="download-meta-row">
               <span class="download-meta-label">Latest Release</span>
-              <span class="download-meta-val">v1.2.0 (Official GitHub Release)</span>
+              <span class="download-meta-val"><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer">v1.2.0 (Official GitHub Release)</a></span>
             </div>
             <div class="download-meta-row">
               <span class="download-meta-label">Installer File</span>
@@ -725,6 +873,10 @@ Storage: Windows Credential Vault (not plaintext)</pre>
               <span class="download-meta-val">MIT Open Source License</span>
             </div>
           </div>
+
+          <p class="download-docs">
+            <a href="documentation/" class="text-link">Read installation and setup documentation →</a>
+          </p>
         </div>
       </div>
     </section>
@@ -736,98 +888,109 @@ Storage: Windows Credential Vault (not plaintext)</pre>
       <div class="container">
         <div style="text-align: center; max-width: 680px; margin-left: auto; margin-right: auto;">
           <span class="section-label">Answers</span>
-          <h2 class="section-heading">Frequently Asked Questions</h2>
+          <h2 class="section-heading">Frequently asked questions about ECHO Knowledge</h2>
           <p class="section-description">
-            Direct, factual answers regarding pricing, architecture, and document compatibility based on the official FAQ documentation.
+            Direct answers about licensing, Windows support, document compatibility, AI providers, and local data handling.
           </p>
         </div>
 
         <div class="faq-list">
           <!-- FAQ 1 -->
           <div class="faq-item">
-            <button type="button" class="faq-question" aria-expanded="false">
+            <button type="button" class="faq-question" id="faq-question-1" aria-expanded="false" aria-controls="faq-answer-1">
               <span>Is ECHO Knowledge free and open source?</span>
               <svg class="faq-icon" viewBox="0 0 24 24" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
-            <div class="faq-answer">
-              Yes. ECHO Knowledge is open-source software released under the MIT License. There are no paid subscription tiers, license keys, or commercial feature gates.
+            <div class="faq-answer" id="faq-answer-1" role="region" aria-labelledby="faq-question-1">
+              Yes. ECHO Knowledge is open-source software released under the MIT License. There are no paid subscription tiers, license keys, or commercial feature gates. AI features use your own Gemini or Groq API key, so provider usage is subject to that provider's terms and quotas.
             </div>
           </div>
 
           <!-- FAQ 2 -->
           <div class="faq-item">
-            <button type="button" class="faq-question" aria-expanded="false">
+            <button type="button" class="faq-question" id="faq-question-2" aria-expanded="false" aria-controls="faq-answer-2">
               <span>Which operating systems are supported?</span>
               <svg class="faq-icon" viewBox="0 0 24 24" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
-            <div class="faq-answer">
-              ECHO Knowledge currently targets 64-bit Windows 11 and Windows 10 (Build 19041+). It integrates with native Windows desktop components including Microsoft Edge WebView2, Windows Credential Manager (DPAPI), and Windows 11 Fluent design tokens. macOS and Linux builds are not packaged.
+            <div class="faq-answer" id="faq-answer-2" role="region" aria-labelledby="faq-question-2">
+              ECHO Knowledge targets 64-bit Windows 11 and Windows 10 (Build 19041+). It uses native Windows components including Microsoft Edge WebView2, Windows Credential Manager (DPAPI), and Windows 11 Fluent design. macOS and Linux builds are not packaged.
             </div>
           </div>
 
           <!-- FAQ 3 -->
           <div class="faq-item">
-            <button type="button" class="faq-question" aria-expanded="false">
+            <button type="button" class="faq-question" id="faq-question-3" aria-expanded="false" aria-controls="faq-answer-3">
               <span>Which document formats can I import?</span>
               <svg class="faq-icon" viewBox="0 0 24 24" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
-            <div class="faq-answer">
-              ECHO Knowledge natively parses text-based PDF documents (<code>.pdf</code>), Markdown notes (<code>.md</code>), and plain text files (<code>.txt</code>).
+            <div class="faq-answer" id="faq-answer-3" role="region" aria-labelledby="faq-question-3">
+              ECHO Knowledge parses text-based PDF documents (<code>.pdf</code>), Markdown notes (<code>.md</code>), and plain text files (<code>.txt</code>). PDFs must contain selectable text; scanned or image-only PDFs are not supported.
             </div>
           </div>
 
           <!-- FAQ 4 -->
           <div class="faq-item">
-            <button type="button" class="faq-question" aria-expanded="false">
+            <button type="button" class="faq-question" id="faq-question-4" aria-expanded="false" aria-controls="faq-answer-4">
               <span>Does ECHO Knowledge support scanned or image-based PDFs?</span>
               <svg class="faq-icon" viewBox="0 0 24 24" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
-            <div class="faq-answer">
-              No. Scanned documents or image-only PDFs require Optical Character Recognition (OCR), which is not supported in the current release. PDF documents must contain selectable, native text streams to be indexed.
+            <div class="faq-answer" id="faq-answer-4" role="region" aria-labelledby="faq-question-4">
+              No. Scanned documents and image-only PDFs require optical character recognition (OCR), which is not included in the current release. PDFs must contain selectable text streams to be extracted and indexed.
             </div>
           </div>
 
           <!-- FAQ 5 -->
           <div class="faq-item">
-            <button type="button" class="faq-question" aria-expanded="false">
-              <span>Does ECHO Knowledge work completely offline?</span>
+            <button type="button" class="faq-question" id="faq-question-5" aria-expanded="false" aria-controls="faq-answer-5">
+              <span>Can I use ECHO Knowledge offline or without an API key?</span>
               <svg class="faq-icon" viewBox="0 0 24 24" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
-            <div class="faq-answer">
-              Yes, for local document storage, file previews, collection management, and keyword filename/text searches. Network connectivity is only utilized when calling configured AI provider APIs (Google Gemini or Groq) for generating vector embeddings and synthesizing answers.
+            <div class="faq-answer" id="faq-answer-5" role="region" aria-labelledby="faq-question-5">
+              Yes, for document import, local storage, previews, collections, and keyword search. Semantic search and embeddings require a Gemini key, grounded AI answers require a Gemini or Groq key, and all three require a network connection, because those requests go directly to the provider.
             </div>
           </div>
 
           <!-- FAQ 6 -->
           <div class="faq-item">
-            <button type="button" class="faq-question" aria-expanded="false">
+            <button type="button" class="faq-question" id="faq-question-6" aria-expanded="false" aria-controls="faq-answer-6">
               <span>Which AI providers are supported and how does BYOK work?</span>
               <svg class="faq-icon" viewBox="0 0 24 24" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
-            <div class="faq-answer">
-              ECHO supports Bring Your Own Key (BYOK) for Google Gemini (embeddings via text-embedding-004 and generation via gemini-1.5) and Groq (high-speed inference with Llama 3.3 and Mixtral). You provide your personal API key from Google AI Studio or Groq Console, and all outbound calls go directly to the provider over HTTPS.
+            <div class="faq-answer" id="faq-answer-6" role="region" aria-labelledby="faq-question-6">
+              ECHO Knowledge supports Bring Your Own Key (BYOK) for Google Gemini (embeddings via gemini-embedding-001 and generation via Gemini 3.5 Flash by default) and Groq (inference with models such as GPT-OSS 20B, Llama 3.3, and Mixtral). You provide a personal API key from Google AI Studio or Groq Console, and outbound requests go directly to the provider over HTTPS. Usage is subject to the provider's terms, quotas, and any charges.
             </div>
           </div>
 
           <!-- FAQ 7 -->
           <div class="faq-item">
-            <button type="button" class="faq-question" aria-expanded="false">
+            <button type="button" class="faq-question" id="faq-question-7" aria-expanded="false" aria-controls="faq-answer-7">
               <span>Where are my files and credentials stored?</span>
               <svg class="faq-icon" viewBox="0 0 24 24" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
-            <div class="faq-answer">
-              Your files and SQLite database reside locally under <code>%APPDATA%\com.echo.desktop\ECHO\</code>. API keys are stored in the native Windows Credential Manager under the <code>echo.knowledge.ai</code> service namespace using DPAPI encryption. Keys are never stored in plaintext or web localStorage.
+            <div class="faq-answer" id="faq-answer-7" role="region" aria-labelledby="faq-question-7">
+              Your files and SQLite database reside locally under <code>%APPDATA%\com.echo.desktop\ECHO\</code>. API keys are stored in Windows Credential Manager under the <code>echo.knowledge.ai</code> service namespace using DPAPI encryption. Keys are never stored in plaintext or browser localStorage.
             </div>
           </div>
 
           <!-- FAQ 8 -->
           <div class="faq-item">
-            <button type="button" class="faq-question" aria-expanded="false">
+            <button type="button" class="faq-question" id="faq-question-8" aria-expanded="false" aria-controls="faq-answer-8">
               <span>Is there cloud synchronization across multiple devices?</span>
               <svg class="faq-icon" viewBox="0 0 24 24" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
-            <div class="faq-answer">
-              No. In accordance with its local-first design philosophy, ECHO Knowledge stores all data locally in the user's Windows profile. There is no multi-device cloud synchronization or developer-hosted backend database.
+            <div class="faq-answer" id="faq-answer-8" role="region" aria-labelledby="faq-question-8">
+              No. ECHO Knowledge stores all data in your local Windows user profile. There is no multi-device cloud synchronization, developer-hosted backend database, or account system.
+            </div>
+          </div>
+
+          <!-- FAQ 9 -->
+          <div class="faq-item">
+            <button type="button" class="faq-question" id="faq-question-9" aria-expanded="false" aria-controls="faq-answer-9">
+              <span>Does ECHO Knowledge send my documents to the cloud?</span>
+              <svg class="faq-icon" viewBox="0 0 24 24" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="faq-answer" id="faq-answer-9" role="region" aria-labelledby="faq-question-9">
+              Only when you use AI features. ECHO sends the relevant text chunks and prompt directly to Google Gemini or Groq over HTTPS; requests do not pass through a developer-operated server. Document storage, previews, and keyword search stay on your PC.
             </div>
           </div>
         </div>
@@ -843,29 +1006,33 @@ Storage: Windows Credential Vault (not plaintext)</pre>
     <div class="container">
       <div class="footer-top">
         <div class="footer-brand">
-          <a href="#" class="brand-link" aria-label="ECHO Knowledge Home">
-            <img src="assets/images/logo.svg" alt="ECHO Knowledge Logo" class="brand-logo" width="24" height="24">
+          <a href="./" class="brand-link" aria-label="ECHO Knowledge home">
+            <img src="assets/images/logo.svg" alt="ECHO Knowledge" class="brand-logo" width="24" height="24">
             <span class="brand-text">ECHO Knowledge</span>
           </a>
           <p>
-            Local-first AI knowledge management application for Windows 11. Connect, explore, and query your private document library with complete physical custody.
+            Local-first AI knowledge management for Windows 10 and 11. Connect, explore, and query your private document library with local SQLite storage and direct-to-provider AI.
           </p>
         </div>
 
         <div>
-          <h4 class="footer-col-title">Navigation</h4>
+          <h3 class="footer-col-title">Navigation</h3>
           <ul class="footer-col-links">
             <li><a href="#product">Product Concept</a></li>
             <li><a href="#features">Features</a></li>
             <li><a href="#showcase">Product Showcase</a></li>
             <li><a href="#workflow">How It Works</a></li>
+            <li><a href="#privacy">Privacy Overview</a></li>
+            <li><a href="#download">Download</a></li>
             <li><a href="#faq">FAQ</a></li>
           </ul>
         </div>
 
         <div>
-          <h4 class="footer-col-title">Documentation</h4>
+          <h3 class="footer-col-title">Documentation</h3>
           <ul class="footer-col-links">
+            <li><a href="documentation/">Getting Started</a></li>
+            <li><a href="privacy/">Privacy & Data Flow</a></li>
             <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Architecture</a></li>
             <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/FEATURES.md" target="_blank" rel="noopener noreferrer">Features Guide</a></li>
             <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy & Security</a></li>
@@ -875,7 +1042,7 @@ Storage: Windows Credential Vault (not plaintext)</pre>
         </div>
 
         <div>
-          <h4 class="footer-col-title">Project & Releases</h4>
+          <h3 class="footer-col-title">Project & Releases</h3>
           <ul class="footer-col-links">
             <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
             <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases" target="_blank" rel="noopener noreferrer">All Releases</a></li>

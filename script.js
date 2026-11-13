@@ -17,38 +17,65 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Close menu when clicking navigation links
     const mobileLinks = mobileMenu.querySelectorAll('a');
+    const closeMobileMenu = () => {
+      mobileMenu.classList.remove('open');
+      mobileToggle.setAttribute('aria-expanded', 'false');
+    };
+
     mobileLinks.forEach(link => {
-      link.addEventListener('click', () => {
-        mobileMenu.classList.remove('open');
-        mobileToggle.setAttribute('aria-expanded', 'false');
-      });
+      link.addEventListener('click', closeMobileMenu);
+    });
+
+    // Close the mobile menu with Escape and return focus to the toggle
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && mobileMenu.classList.contains('open')) {
+        closeMobileMenu();
+        mobileToggle.focus();
+      }
     });
   }
 
-  // 2. Showcase Screenshot Tabs
-  const showcaseTabs = document.querySelectorAll('.showcase-tab');
-  const showcasePanels = document.querySelectorAll('.showcase-panel');
+  // 2. Showcase Screenshot Tabs (WAI-ARIA tabs pattern)
+  const showcaseTabs = Array.from(document.querySelectorAll('.showcase-tab'));
+  const showcasePanels = Array.from(document.querySelectorAll('.showcase-panel'));
 
-  showcaseTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      const targetPanelId = tab.getAttribute('data-target');
+  const activateTab = (tab, moveFocus = false) => {
+    const targetPanelId = tab.getAttribute('data-target');
 
-      // Update tab active states
-      showcaseTabs.forEach(t => {
-        t.classList.remove('active');
-        t.setAttribute('aria-selected', 'false');
-      });
-      tab.classList.add('active');
-      tab.setAttribute('aria-selected', 'true');
+    showcaseTabs.forEach(t => {
+      const isActive = t === tab;
+      t.classList.toggle('active', isActive);
+      t.setAttribute('aria-selected', String(isActive));
+      t.setAttribute('tabindex', isActive ? '0' : '-1');
+    });
 
-      // Update panel visibility
-      showcasePanels.forEach(panel => {
-        if (panel.id === targetPanelId) {
-          panel.classList.add('active');
-        } else {
-          panel.classList.remove('active');
-        }
-      });
+    showcasePanels.forEach(panel => {
+      panel.classList.toggle('active', panel.id === targetPanelId);
+    });
+
+    if (moveFocus) tab.focus();
+  };
+
+  showcaseTabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activateTab(tab));
+
+    tab.addEventListener('keydown', (event) => {
+      let nextIndex = null;
+
+      if (event.key === 'ArrowRight') {
+        nextIndex = (index + 1) % showcaseTabs.length;
+      } else if (event.key === 'ArrowLeft') {
+        nextIndex = (index - 1 + showcaseTabs.length) % showcaseTabs.length;
+      } else if (event.key === 'Home') {
+        nextIndex = 0;
+      } else if (event.key === 'End') {
+        nextIndex = showcaseTabs.length - 1;
+      }
+
+      if (nextIndex !== null) {
+        event.preventDefault();
+        activateTab(showcaseTabs[nextIndex], true);
+      }
     });
   });
 
@@ -78,26 +105,65 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 4. Smooth Anchor Scrolling Offset Adjustment for Sticky Nav
+  const NAV_OFFSET = 64 + 16;
+
+  const getHashTarget = (hash) => {
+    if (!hash || hash === '#') return null;
+    try {
+      return document.querySelector(hash);
+    } catch (error) {
+      return null;
+    }
+  };
+
+  const scrollToHashTarget = (hash, behavior) => {
+    const targetElement = getHashTarget(hash);
+    if (!targetElement) return false;
+
+    const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - NAV_OFFSET;
+    window.scrollTo({
+      top: targetPosition,
+      behavior: behavior || (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth')
+    });
+
+    return true;
+  };
+
   document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
       const targetId = this.getAttribute('href');
-      if (targetId === '#' || targetId === '') return;
+      if (!scrollToHashTarget(targetId)) return;
 
-      const targetElement = document.querySelector(targetId);
-      if (targetElement) {
-        e.preventDefault();
-        const navHeight = 64;
-        const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - navHeight - 16;
+      e.preventDefault();
 
-        window.scrollTo({
-          top: targetPosition,
-          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-        });
-
-        // Set focus to the section for keyboard accessibility
-        targetElement.setAttribute('tabindex', '-1');
-        targetElement.focus({ preventScroll: true });
+      // Add a history entry only when the fragment actually changes, so
+      // repeated clicks do not stack duplicate back-button steps.
+      if (window.history.pushState && window.location.hash !== targetId) {
+        window.history.pushState(null, '', targetId);
       }
+
+      const targetElement = getHashTarget(targetId);
+      targetElement.setAttribute('tabindex', '-1');
+      targetElement.focus({ preventScroll: true });
     });
   });
+
+  // Keep the visible section in sync with browser Back/Forward navigation.
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash) {
+      scrollToHashTarget(window.location.hash);
+    } else {
+      // Returning to the entry without a fragment should restore the top.
+      window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+      });
+    }
+  });
+
+  // Respect deep links on first load, compensating for the sticky nav offset.
+  if (window.location.hash) {
+    requestAnimationFrame(() => scrollToHashTarget(window.location.hash, 'auto'));
+    window.addEventListener('load', () => scrollToHashTarget(window.location.hash, 'auto'));
+  }
 });

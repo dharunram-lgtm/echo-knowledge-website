@@ -37,13 +37,26 @@ This repository hosts the official product website for ECHO Knowledge. It is bui
 │       ├── logo.svg             # Application vector logo
 │       ├── favicon.ico          # Multi-resolution favicon
 │       └── favicon.png          # PNG favicon asset
+├── documentation/
+│   └── index.html               # Getting started, installation, and troubleshooting guide
+├── privacy/
+│   └── index.html               # Privacy, data-flow, and credential-protection guide
 ├── index.html                   # Semantic HTML5, Schema.org JSON-LD, Open Graph metadata
 ├── styles.css                   # Custom Fluent CSS tokens, responsive layout styles
 ├── script.js                    # Zero-dependency vanilla JavaScript interactions
 ├── robots.txt                   # Search crawler directives and sitemap declaration
-├── sitemap.xml                  # Canonical XML sitemap
+├── sitemap.xml                  # Canonical XML sitemap for all public pages
+├── googleee62f35bdd0a1108.html  # Google Search Console verification file
 └── README.md                    # Project documentation
 ```
+
+### Content Pages
+
+- **Homepage (`/`)** — Product overview, verified features, screenshots, workflow, privacy summary, download details, and FAQ.
+- **Documentation (`/documentation/`)** — Installation, document import, AI provider setup, data locations, and troubleshooting.
+- **Privacy (`/privacy/`)** — Data-flow transparency, local storage paths, credential protection, offline capabilities, retention, and security boundaries.
+
+Each page uses a self-referencing canonical URL, unique metadata, BreadcrumbList structured data, and relative asset paths that work on GitHub Pages project hosting.
 
 ---
 
