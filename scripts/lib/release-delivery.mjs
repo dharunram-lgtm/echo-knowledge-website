@@ -1022,6 +1022,9 @@ export function createGitHubClient({
 function treeEntryMap(tree) {
   const map = new Map();
   for (const entry of tree.entries) {
+    // A directory entry SHA changes when any file inside it changes, so it must
+    // not be compared as a file. The recursive tree lists every file it holds.
+    if (entry.type === 'tree') continue;
     if (map.has(entry.path)) throw new ReleaseSyncError(`Duplicate tree entry for ${entry.path}.`);
     map.set(entry.path, entry);
   }

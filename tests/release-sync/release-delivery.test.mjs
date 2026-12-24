@@ -24,6 +24,7 @@ import {
   derivePrTitle,
   escapeMarkdown,
   gitBlobSha,
+  inspectExistingAutomationBranch,
   isAllowedReleaseFile,
   loadAndValidatePlanArtifacts,
   publishReleaseDelivery,
@@ -119,12 +120,27 @@ function responseJson(data, { status = 200, headers = {} } = {}) {
 }
 
 function makeTreeEntries(files) {
-  return Object.entries(files).map(([filePath, content]) => ({
+  const entries = Object.entries(files).map(([filePath, content]) => ({
     path: filePath,
     mode: '100644',
     type: 'blob',
     sha: gitBlobSha(content),
   }));
+  // Real recursive Git trees also list directories, whose SHA changes when any
+  // file inside them changes.
+  const dirs = new Map();
+  for (const filePath of Object.keys(files)) {
+    const parts = filePath.split('/');
+    if (parts.length === 1) continue;
+    const dir = parts.slice(0, -1).join('/');
+    if (!dirs.has(dir)) dirs.set(dir, []);
+    dirs.get(dir).push(filePath);
+  }
+  for (const [dir, children] of [...dirs].sort(([a], [b]) => a.localeCompare(b))) {
+    const listing = children.sort().map((filePath) => `${filePath}:${gitBlobSha(files[filePath])}`).join('\n');
+    entries.push({ path: dir, mode: '040000', type: 'tree', sha: gitBlobSha(listing) });
+  }
+  return entries;
 }
 
 function makeApiCommit({
@@ -718,6 +734,86 @@ test('existing verified automation branch is reused and its single open PR is up
     assert.equal(patches[0].body.title, 'chore(release): sync ECHO Knowledge v1.4.0');
     assert.ok(patches[0].body.body.includes(CANDIDATE_V140.installer.sha256));
     assert.ok(!patches[0].body.body.includes(token));
+  } finally {
+    cleanupDelivery(ctx);
+  }
+});
+
+function inspectBranch({ ctx, existingBranch }) {
+  const branch = deriveBranchName(CANDIDATE_V140.release.version);
+  const baseTree = { sha: BASE_TREE_SHA, entries: makeTreeEntries(ctx.baseFiles) };
+  // The real client normalizes API commits to string parent SHAs and treeSha.
+  const api = existingBranch.commit;
+  const commit = {
+    sha: api.sha,
+    treeSha: api.tree.sha,
+    parents: api.parents.map((parent) => parent.sha),
+    message: api.message,
+    author: api.author,
+    committer: api.committer,
+  };
+  const client = {
+    async getRef() { return { ref: `refs/heads/${branch}`, sha: existingBranch.headSha }; },
+    async getCommit() { return commit; },
+    async getTree(sha) { return sha === BASE_TREE_SHA ? baseTree : { sha, entries: existingBranch.entries }; },
+  };
+  return inspectExistingAutomationBranch(client, {
+    baseSha: BASE_SHA,
+    baseTree,
+    branch,
+    changedFiles: ctx.planResult.plan.changedFiles,
+    proposed: ctx.planResult.proposed,
+    expectedMessage: derivePrTitle(CANDIDATE_V140),
+  });
+}
+
+test('branch reuse accepts allowed file changes even when directory tree SHAs differ', async () => {
+  const ctx = setupDelivery();
+  try {
+    const existingBranch = makeExistingBranch({ baseFiles: ctx.baseFiles, planResult: ctx.planResult });
+    const dirSha = (entries, dir) => entries.find((entry) => entry.path === dir).sha;
+    const baseEntries = makeTreeEntries(ctx.baseFiles);
+    // Realistic fixture: the changelog directory SHA changes because an allowed
+    // page inside it changed, while the directory entry itself is not a file.
+    assert.notEqual(dirSha(baseEntries, 'changelog'), dirSha(existingBranch.entries, 'changelog'));
+    assert.ok(existingBranch.entries.some((entry) => entry.type === 'tree'));
+    const result = await inspectBranch({ ctx, existingBranch });
+    assert.equal(result.exists, true);
+    assert.equal(result.headSha, EXISTING_HEAD_SHA);
+  } finally {
+    cleanupDelivery(ctx);
+  }
+});
+
+test('branch reuse still rejects an unexpected file change next to changed directories', async () => {
+  const ctx = setupDelivery();
+  try {
+    const existingBranch = makeExistingBranch({
+      baseFiles: ctx.baseFiles,
+      planResult: ctx.planResult,
+      overrides: { 'script.js': 'tampered script content' },
+    });
+    await assert.rejects(
+      () => inspectBranch({ ctx, existingBranch }),
+      /unexpected modifications outside the allowed release-sync set \(script\.js\)/,
+    );
+  } finally {
+    cleanupDelivery(ctx);
+  }
+});
+
+test('branch reuse still rejects an unexpected added file inside a changed directory', async () => {
+  const ctx = setupDelivery();
+  try {
+    const existingBranch = makeExistingBranch({
+      baseFiles: ctx.baseFiles,
+      planResult: ctx.planResult,
+      overrides: { 'features/evil.html': 'unexpected file' },
+    });
+    await assert.rejects(
+      () => inspectBranch({ ctx, existingBranch }),
+      /unexpected modifications outside the allowed release-sync set \(features\/evil\.html\)/,
+    );
   } finally {
     cleanupDelivery(ctx);
   }
