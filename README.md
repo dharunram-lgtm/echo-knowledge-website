@@ -17,7 +17,7 @@ This repository hosts the official product website for ECHO Knowledge. It is bui
 - **Visual Identity**: Apple Liquid Glass materials combined with Windows 11 Fluent geometry, supporting Light, Dark, and System themes. Brand blue `#1870F0`; light backgrounds `#FFFFFF` / `#F6F7F9`; dark backgrounds `#070709` / `#0D0D11` with gold `#C8A45D` accent.
 - **Typography**: Dual-font typography system featuring **Geist Sans** (with fallback to Segoe UI Variable Text) for legibility and **Geist Mono** for cryptographic hashes, file paths, and technical specifications.
 - **Microinteractions**: Accessible keyboard-first interactions, subtle hover states, theme persistence, smooth anchor offset scrolling, responsive showcase tab switching, and collapsible FAQ accordions.
-- **Product Truth**: Website content targets ECHO Knowledge v1.3.0. Existing screenshots predate the v1.3.0 visual refresh and updated captures are pending; see `docs/PROJECT_CONTEXT.md` for verified release facts and current limitations.
+- **Product Truth**: The checked-in release manifest `data/release.json` and marked pages target ECHO Knowledge v1.3.0. Existing screenshots predate the v1.3.0 visual refresh and updated captures are pending; see `docs/PROJECT_CONTEXT.md` for verified release facts and current limitations, and `docs/RELEASE_SYNC.md` for release synchronization.
 
 ---
 
@@ -27,7 +27,8 @@ This repository hosts the official product website for ECHO Knowledge. It is bui
 .
 ├── .github/
 │   └── workflows/
-│       └── deploy-pages.yml     # Automated GitHub Actions workflow for GitHub Pages
+│       ├── deploy-pages.yml     # Automated GitHub Actions workflow for GitHub Pages
+│       └── sync-release.yml     # ERSE plan + PR delivery workflow (no auto-merge/deploy)
 ├── assets/
 │   └── images/
 │       ├── dashboard.png        # Application capture: Dashboard (1920x1020)
@@ -39,8 +40,11 @@ This repository hosts the official product website for ECHO Knowledge. It is bui
 │       └── favicon.png          # PNG favicon asset
 ├── changelog/
 │   └── index.html               # Release history and installer verification details
+├── data/
+│   └── release.json             # Canonical current-release manifest (v1.3.0 snapshot)
 ├── docs/
-│   └── PROJECT_CONTEXT.md       # Continuity context, design tokens, release state
+│   ├── PROJECT_CONTEXT.md       # Continuity context, design tokens, release state
+│   └── RELEASE_SYNC.md          # ERSE architecture, CLI, workflow, and runbook
 ├── documentation/
 │   └── index.html               # Getting started, installation, and troubleshooting guide
 ├── features/
@@ -52,6 +56,15 @@ This repository hosts the official product website for ECHO Knowledge. It is bui
 │       └── index.html           # Bundled Chromium Web Clipper feature page
 ├── privacy/
 │   └── index.html               # Privacy, data-flow, and credential-protection guide
+├── scripts/
+│   ├── lib/
+│   │   ├── release-core.mjs     # Manifest, rendering, validation, atomic writes
+│   │   ├── release-remote.mjs   # GitHub discovery and installer verification
+│   │   └── release-delivery.mjs # Plan artifacts, PR body, GitHub PR delivery
+│   ├── sync-release.mjs         # ERSE CLI (check, check-remote, candidate, apply, plan, deliver)
+│   └── validate-release.mjs     # Offline manifest and static-site validator
+├── tests/
+│   └── release-sync/            # Node.js built-in tests for ERSE
 ├── index.html                   # Semantic HTML5, Schema.org JSON-LD, Open Graph metadata
 ├── styles.css                   # Liquid Glass / Fluent CSS tokens and responsive layout
 ├── script.js                    # Zero-dependency vanilla JavaScript interactions
@@ -86,6 +99,34 @@ npx serve .
 ```
 
 Open your browser to `http://localhost:8080/`.
+
+---
+
+## Release Sync Engine (ERSE)
+
+Current-release fields (version, date, installer filename/size/checksum/URLs, selected prose, and current-release JSON-LD) are rendered from the checked-in canonical manifest `data/release.json` into explicit markers across the seven static pages. Historical changelog sections, previous-release notes, screenshots, and manual release-note prose remain untouched. No dependencies or build step are required; Node.js 24 built-ins are sufficient.
+
+```bash
+# Safe offline checks (read-only; no network)
+node scripts/sync-release.mjs --check
+node scripts/validate-release.mjs
+
+# Read-only remote verification against dharunram-lgtm/Echo_Knowledge
+# Exit 0 = synchronized, exit 2 = verified update available, exit 1 = error
+node scripts/sync-release.mjs --check-remote
+
+# Generate a verified candidate outside the repository, then apply explicitly
+node scripts/sync-release.mjs --candidate --out /tmp/erse-candidate/release.json
+node scripts/sync-release.mjs --apply /tmp/erse-candidate/release.json
+
+# Dry-run PR delivery plan outside the repository (zero remote mutations)
+node scripts/sync-release.mjs --plan --out /tmp/erse-plan
+
+# Run ERSE tests
+node --test tests/release-sync/*.test.mjs
+```
+
+The workflow `.github/workflows/sync-release.yml` runs on `repository_dispatch` (`echo-release-published`), a schedule, and manual dispatch. A read-only `plan` job (`contents: read`) runs tests/validation, verifies the official release, and uploads plan artifacts. A separate `deliver` job (`contents: write`, `pull-requests: write`) runs only for a verified update and creates or updates one deterministic branch `automation/echo-release-v<version>` plus one pull request `chore(release): sync ECHO Knowledge v<tag>`. It never pushes to `main`, force-pushes, merges, deploys, or uploads installers; human review and merge remain required, after which the existing `Deploy GitHub Pages` workflow deploys. See [`docs/RELEASE_SYNC.md`](docs/RELEASE_SYNC.md) for architecture, manifest schema, verification details, dry-run mode, delivery protocol, cross-repository dispatch guidance, and the runbook.
 
 ---
 

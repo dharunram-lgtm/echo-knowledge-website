@@ -1,0 +1,134 @@
+name: Release Sync
+
+# ECHO Release Sync Engine (ERSE) automated delivery.
+#
+# Triggers (none are push-triggered, so pushing the automation branch cannot
+# create a workflow loop):
+#   - repository_dispatch: echo-release-published
+#   - schedule (daily)
+#   - workflow_dispatch (manual)
+#
+# Flow:
+#   1. "plan" (contents: read) verifies the latest official stable release,
+#      verifies the installer in an OS temp directory, runs tests/validation,
+#      renders the candidate in isolation, and uploads plan artifacts.
+#   2. "deliver" (contents: write, pull-requests: write) runs only when a
+#      verified update exists, re-validates the plan against the current main
+#      checkout, and creates or updates one deterministic automation branch
+#      plus one pull request.
+#
+# Neither job commits to main, force-pushes, merges, deploys, creates releases,
+# configures dispatch senders, or uploads installers. Existing deploy-pages.yml
+# deploys only after a human approves and merges the pull request.
+
+on:
+  repository_dispatch:
+    types: [echo-release-published]
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-sync
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Verify official release and build delivery plan (no remote mutations)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      has_update: ${{ steps.plan.outputs.has_update }}
+      status: ${{ steps.plan.outputs.status }}
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout website repository main (read-only)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Run offline unit tests
+        run: node --test tests/release-sync/*.test.mjs
+
+      - name: Run offline release and site validation
+        run: |
+          node scripts/sync-release.mjs --check
+          node scripts/validate-release.mjs
+
+      - name: Verify official release and build delivery plan
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node scripts/sync-release.mjs --plan --out "$RUNNER_TEMP/erse-plan" 2>&1 \
+            | tee "$RUNNER_TEMP/erse-plan-output.txt"
+          node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); console.log("status="+p.status); console.log("has_update="+(p.status==="update"));' \
+            "$RUNNER_TEMP/erse-plan/plan.json" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/erse-plan/report.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload plan artifacts (candidate manifest, proposed files, report)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: erse-plan-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/erse-plan/
+            ${{ runner.temp }}/erse-plan-output.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+  deliver:
+    name: Open or update release sync pull request
+    needs: plan
+    if: needs.plan.outputs.has_update == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout website repository main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Download verified plan artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: erse-plan-${{ github.run_id }}
+          path: ${{ runner.temp }}/erse-plan
+
+      - name: Validate plan and create or update one pull request
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node scripts/sync-release.mjs --deliver "$RUNNER_TEMP/erse-plan" --site-root "$GITHUB_WORKSPACE" 2>&1 \
+            | tee "$RUNNER_TEMP/erse-delivery.txt"
+          cat "$RUNNER_TEMP/erse-delivery.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload delivery report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: erse-delivery-${{ github.run_id }}
+          path: ${{ runner.temp }}/erse-delivery.txt
+          if-no-files-found: warn
+          retention-days: 14
