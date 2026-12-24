@@ -999,6 +999,34 @@ test('sync-release plan job outputs reach the deliver job condition', () => {
   assert.match(deliverJob, /^ {4}if: needs\.plan\.outputs\.has_update == 'true'$/m);
 });
 
+test('plan artifact upload/download paths deliver plan.json to the --deliver directory', () => {
+  const yaml = fs.readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'sync-release.yml'), 'utf8');
+  const upload = /^ {10}path: \|\n((?: {12}\$\{\{ runner\.temp \}\}\/[^\n]+\n)+)/m.exec(yaml);
+  assert.ok(upload, 'plan artifact upload must use a path list');
+  const uploadPaths = upload[1].trim().split('\n').map((line) => line.trim());
+  assert.deepEqual(uploadPaths, ['${{ runner.temp }}/erse-plan/', '${{ runner.temp }}/erse-plan-output.txt']);
+
+  const downloadStep = /uses: actions\/download-artifact@v4\n([\s\S]*?)\n\n/.exec(yaml);
+  assert.ok(downloadStep, 'plan artifact download step must be present');
+  const downloadPathLine = /^ {10}path: ([^\n]+)$/m.exec(downloadStep[1]);
+  assert.ok(downloadPathLine, 'plan artifact download must set a path');
+  const downloadPath = downloadPathLine[1].trim();
+
+  // upload-artifact stores entries relative to their common parent directory, so
+  // the download must extract into that same parent, not into erse-plan itself.
+  const commonRoot = '${{ runner.temp }}';
+  assert.equal(downloadPath, commonRoot);
+  const deliveredDirs = uploadPaths.map((entry) => `${downloadPath}/${entry.slice(commonRoot.length + 1)}`.replace(/\/$/, ''));
+  assert.ok(deliveredDirs.includes(`${commonRoot}/erse-plan`));
+  assert.ok(!deliveredDirs.includes(`${commonRoot}/erse-plan/erse-plan`));
+
+  const cli = /node scripts\/sync-release\.mjs --deliver "([^"]+)"/.exec(yaml);
+  assert.ok(cli, 'delivery CLI plan directory argument must be present');
+  // CLI uses $RUNNER_TEMP, the shell form of ${{ runner.temp }}: same directory.
+  assert.equal(path.posix.basename(cli[1]), path.posix.basename(`${commonRoot}/erse-plan`));
+  assert.notEqual(path.posix.basename(downloadPath), path.posix.basename(cli[1]));
+});
+
 test('sync-release workflow separates read-only planning from least-privilege PR delivery', () => {
   const yaml = fs.readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'sync-release.yml'), 'utf8');
   assert.match(yaml, /repository_dispatch:\s*\n\s*types:\s*\[echo-release-published\]/);

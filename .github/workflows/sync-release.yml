@@ -113,7 +113,9 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: erse-plan-${{ github.run_id }}
-          path: ${{ runner.temp }}/erse-plan
+          # Upload keeps paths relative to their common parent (${{ runner.temp }}),
+          # so download to that same parent to keep ${{ runner.temp }}/erse-plan/plan.json.
+          path: ${{ runner.temp }}
 
       - name: Validate plan and create or update one pull request
         env:
