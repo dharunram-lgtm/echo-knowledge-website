@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Changelog &amp; Release History — ECHO Knowledge for Windows</title>
 
-  <meta name="description" content="Release history and changelog for ECHO Knowledge on Windows: v1.3.0 (November 29, 2026) and historical releases." data-release-field="version" data-release-attr="content" data-release-template="Release history and changelog for ECHO Knowledge on Windows: {tag} ({date}) and historical releases.">
+  <meta name="description" content="Release history and changelog for ECHO Knowledge on Windows: v1.4.0 (November 30, 2026) and historical releases." data-release-field="version" data-release-attr="content" data-release-template="Release history and changelog for ECHO Knowledge on Windows: {tag} ({date}) and historical releases.">
   <meta name="author" content="ECHO Knowledge Contributors">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#070709">
@@ -32,7 +32,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://dharunram-lgtm.github.io/echo-knowledge-website/changelog/">
   <meta property="og:title" content="Changelog &amp; Release History — ECHO Knowledge for Windows">
-  <meta property="og:description" content="Official release notes and version history for ECHO Knowledge, including v1.3.0 (November 29, 2026) and historical releases." data-release-field="version" data-release-attr="content" data-release-template="Official release notes and version history for ECHO Knowledge, including {tag} ({date}) and historical releases.">
+  <meta property="og:description" content="Official release notes and version history for ECHO Knowledge, including v1.4.0 (November 30, 2026) and historical releases." data-release-field="version" data-release-attr="content" data-release-template="Official release notes and version history for ECHO Knowledge, including {tag} ({date}) and historical releases.">
   <meta property="og:image" content="https://dharunram-lgtm.github.io/echo-knowledge-website/assets/images/dashboard.png">
 
   <!-- Twitter / X -->
@@ -66,7 +66,7 @@
         "name": "Changelog & Release History — ECHO Knowledge for Windows",
         "description": "Release history and changelog for ECHO Knowledge on Windows, including the latest release and all historical versions.",
         "inLanguage": "en",
-        "dateModified": "2026-11-29"
+        "dateModified": "2026-11-30"
       },
       {
         "@type": "BreadcrumbList",
@@ -88,7 +88,7 @@
       <div class="nav-container">
         <a href="../" class="brand-link" aria-label="ECHO Knowledge home">
           <img src="../assets/images/logo.svg" alt="ECHO Knowledge" class="brand-logo" width="28" height="28">
-          <span class="brand-text">ECHO <span class="brand-badge" data-release-field="version">v1.3.0</span></span>
+          <span class="brand-text">ECHO <span class="brand-badge" data-release-field="version">v1.4.0</span></span>
         </a>
 
         <nav aria-label="Primary Navigation">
@@ -163,7 +163,7 @@
           Public release history for ECHO Knowledge on Windows x64, ordered from the latest release to historical versions.
         </p>
         <div class="page-meta">
-          <span>Latest: <span data-release-field="version">v1.3.0</span> (<time data-release-field="release-date" datetime="2026-11-29">November 29, 2026</time>)</span>
+          <span>Latest: <span data-release-field="version">v1.4.0</span> (<time data-release-field="release-date" datetime="2026-11-30">November 30, 2026</time>)</span>
           <span><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases" target="_blank" rel="noopener noreferrer" style="color: var(--brand-blue); text-decoration: underline;">All GitHub Releases →</a></span>
         </div>
       </div>
@@ -172,14 +172,42 @@
     <div class="container article-layout">
       <article class="article-body">
 
-        <!-- Release v1.3.0 (Latest) -->
+        <!-- Release v1.4.0 (Latest) -->
+        <section id="v1-4-0" class="changelog-item glass-elevated" style="margin-bottom: 2rem;">
+          <div class="changelog-header">
+            <span class="changelog-version">
+              <span data-release-field="version" data-release-template="{tag} — {title}">v1.4.0 — DOCX Support</span>
+              <span class="brand-badge">Latest Release</span>
+            </span>
+            <span class="changelog-date"><time data-release-field="release-date" datetime="2026-11-30">November 30, 2026</time> · Commit d04373d5aff234cf681e1868e6149d3cca97bc66</span>
+          </div>
+          <p>Highlights include Native Word (.docx) Support, Full Pipeline Integration, Knowledge Processing Indicator and Automatic Retry Test Coverage.</p>
+          <ul>
+            <li><strong>Native Word (<code>.docx</code>) Support:</strong> Pure-Rust ZIP + WordprocessingML (<code>word/document.xml</code>) extraction supporting paragraphs, heading levels 1–6, bulleted/numbered lists, Markdown-formatted tables, line breaks, tabs, and Unicode/XML entities.</li>
+            <li><strong>Full Pipeline Integration:</strong> Reuses ECHO&#39;s local vault, SHA-256 duplicate detection, SQLite storage, chunking, embeddings, RAG retrieval, citations, <code>DocumentPreviewModal</code>, and <code>Collections</code> Developer Mode filters.</li>
+            <li><strong>Knowledge Processing Indicator:</strong> Persistent horizontal Fluent status bar in <strong>My Knowledge</strong> showing active indexing/tagging (<code>Processing documents...</code>), idle completion (<code>All documents processed</code>), or permanent failure (<code>Some documents failed to process</code>).</li>
+            <li><strong>Automatic Retry Test Coverage:</strong> Added unit and isolated SQLite integration tests for error classification, exponential backoff + jitter, indexing/tagging retry lifecycles, restart recovery, deleted-document cascade safety, and duplicate-worker concurrency guards.</li>
+          </ul>
+          <h3>Known Limitations</h3>
+          <ul>
+            <li>Extracts main document body only (headers, footers, comments, footnotes, and endnotes are not extracted).</li>
+            <li>Legacy <code>.doc</code> format is not supported.</li>
+          </ul>
+          <p style="margin-bottom: 0;">
+            <strong>Installer:</strong> <code data-release-field="installer-filename">ECHO.Knowledge_1.4.0_x64-setup.exe</code> (<span data-release-field="installer-size">4,076,148 bytes</span>) ·
+            <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/download/v1.4.0/ECHO.Knowledge_1.4.0_x64-setup.exe" data-release-field="installer-download">Download Installer</a> ·
+            <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.4.0" target="_blank" rel="noopener noreferrer" data-release-field="release-url"><span data-release-field="version" data-release-template="GitHub Release {tag} →">GitHub Release v1.4.0 →</span></a>
+          </p>
+        </section>
+
+        <!-- Release v1.3.0 (Previous) -->
         <section id="v1-3-0" class="changelog-item glass-elevated" style="margin-bottom: 2rem;">
           <div class="changelog-header">
             <span class="changelog-version">
-              <span data-release-field="version" data-release-template="{tag} — {title}">v1.3.0 — UI Improvements &amp; Fluent Design</span>
-              <span class="brand-badge">Latest Release</span>
+              <span>v1.3.0 — UI Improvements &amp; Fluent Design</span>
+              <span class="brand-badge">Previous</span>
             </span>
-            <span class="changelog-date"><time data-release-field="release-date" datetime="2026-11-29">November 29, 2026</time> · Commit 71de783</span>
+            <span class="changelog-date"><time datetime="2026-11-29">November 29, 2026</time> · Commit 71de783</span>
           </div>
           <p>
             Introduces a Windows 11 Mica-inspired Fluent Glass interface, Normal and Developer workspace modes, Light/Dark/System themes, Knowledge Graph floating cluster filtering, and the bundled Chromium Web Clipper.
@@ -196,9 +224,9 @@
             <li><strong>Windows Autostart &amp; System Tray:</strong> Optional login startup (<code>--autostart</code>) with system tray minimize/restore support.</li>
           </ul>
           <p style="margin-bottom: 0;">
-            <strong>Installer:</strong> <code data-release-field="installer-filename">ECHO.Knowledge_1.3.0_x64-setup.exe</code> (<span data-release-field="installer-size">4,247,232 bytes</span>) ·
-            <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/download/v1.3.0/ECHO.Knowledge_1.3.0_x64-setup.exe" data-release-field="installer-download">Download Installer</a> ·
-            <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.3.0" target="_blank" rel="noopener noreferrer" data-release-field="release-url"><span data-release-field="version" data-release-template="GitHub Release {tag} →">GitHub Release v1.3.0 →</span></a>
+            <strong>Installer:</strong> <code>ECHO.Knowledge_1.3.0_x64-setup.exe</code> (<span>4,247,232 bytes</span>) ·
+            <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/download/v1.3.0/ECHO.Knowledge_1.3.0_x64-setup.exe">Download Installer</a> ·
+            <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.3.0" target="_blank" rel="noopener noreferrer"><span>GitHub Release v1.3.0 →</span></a>
           </p>
         </section>
 
@@ -248,7 +276,7 @@
         </section>
 
         <div class="page-cta glass-elevated">
-          <h2 data-release-field="version" data-release-template="Install the latest version ({tag})">Install the latest version (v1.3.0)</h2>
+          <h2 data-release-field="version" data-release-template="Install the latest version ({tag})">Install the latest version (v1.4.0)</h2>
           <p>Download the official Windows x64 installer or review the setup documentation.</p>
           <div class="page-cta-actions">
             <a href="../#download" class="btn btn-primary">Download for Windows</a>
@@ -261,7 +289,8 @@
       <aside class="article-toc glass-surface" aria-label="Releases">
         <h2>Releases</h2>
         <ul>
-          <li><a href="#v1-3-0">v1.3.0 (Latest)</a></li>
+          <li><a href="#v1-4-0">v1.4.0 (Latest)</a></li>
+          <li><a href="#v1-3-0">v1.3.0 (Previous)</a></li>
           <li><a href="#v1-2-1">v1.2.1 (Historical)</a></li>
           <li><a href="#v1-2-0">v1.2.0 (Historical)</a></li>
         </ul>
@@ -308,7 +337,7 @@
           <h3 class="footer-col-title">Project</h3>
           <ul class="footer-col-links">
             <li><a href="../#product">About ECHO Knowledge</a></li>
-            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.3.0" target="_blank" rel="noopener noreferrer" data-release-field="release-url"><span data-release-field="version" data-release-template="Latest Version: {tag}">Latest Version: v1.3.0</span></a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.4.0" target="_blank" rel="noopener noreferrer" data-release-field="release-url"><span data-release-field="version" data-release-template="Latest Version: {tag}">Latest Version: v1.4.0</span></a></li>
             <li><a href="../documentation/#requirements">Platform: Windows 11 / 10 x64</a></li>
             <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a></li>
           </ul>
@@ -320,7 +349,7 @@
           <span>© 2026 ECHO Knowledge Contributors. Licensed under the <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">MIT License</a>.</span>
         </div>
         <div>
-          <span>ECHO Knowledge <span data-release-field="version">v1.3.0</span> · Windows 11 Fluent Glass · Tauri 2, Rust &amp; React</span>
+          <span>ECHO Knowledge <span data-release-field="version">v1.4.0</span> · Windows 11 Fluent Glass · Tauri 2, Rust &amp; React</span>
         </div>
       </div>
     </div>
