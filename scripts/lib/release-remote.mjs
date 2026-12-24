@@ -87,7 +87,7 @@ function rateLimitMessage(response) {
   return null;
 }
 
-async function apiGetJson(url, { token, fetchImpl, timeoutMs }) {
+async function apiGetJson(url, { token, fetchImpl, timeoutMs, pathPrefix = `/repos/${EXPECTED_REPOSITORY}/releases` }) {
   let parsed;
   try {
     parsed = new URL(url);
@@ -98,7 +98,7 @@ async function apiGetJson(url, { token, fetchImpl, timeoutMs }) {
     || parsed.username !== '' || parsed.password !== '') {
     throw new ReleaseSyncError('Refusing non-official GitHub API URL.');
   }
-  if (!parsed.pathname.startsWith(`/repos/${EXPECTED_REPOSITORY}/releases`)) {
+  if (!parsed.pathname.startsWith(pathPrefix)) {
     throw new ReleaseSyncError('Refusing GitHub API URL outside the expected repository.');
   }
 
@@ -588,6 +588,30 @@ function validationDownloadUrl(tag, filename) {
   return `https://github.com/${EXPECTED_REPOSITORY}/releases/download/${tag}/${filename}`;
 }
 
+/**
+ * Resolve the commit SHA pointed to by a release tag, following annotated tags.
+ */
+export async function resolveTagCommit({ tag, token = null, fetchImpl = globalThis.fetch, apiTimeoutMs = 20000 } = {}) {
+  if (typeof tag !== 'string' || !tag) throw new ReleaseSyncError('Invalid release tag for tag commit resolution.');
+  if (typeof fetchImpl !== 'function') throw new ReleaseSyncError('No fetch implementation available.');
+  const refUrl = `${API_BASE}/repos/${EXPECTED_REPOSITORY}/git/ref/tags/${encodeURIComponent(tag)}`;
+  const refResult = await apiGetJson(refUrl, { token, fetchImpl, timeoutMs: apiTimeoutMs, pathPrefix: `/repos/${EXPECTED_REPOSITORY}/git` });
+  const refData = refResult.data;
+  let objectSha = refData?.object?.sha;
+  let objectType = refData?.object?.type;
+  if (objectType === 'tag') {
+    const tagResult = await apiGetJson(`${API_BASE}/repos/${EXPECTED_REPOSITORY}/git/tags/${encodeURIComponent(objectSha)}`, {
+      token, fetchImpl, timeoutMs: apiTimeoutMs, pathPrefix: `/repos/${EXPECTED_REPOSITORY}/git`,
+    });
+    objectSha = tagResult.data?.object?.sha;
+    objectType = tagResult.data?.object?.type;
+  }
+  if (objectType !== 'commit' || !/^[0-9a-f]{40}$/.test(String(objectSha || ''))) {
+    throw new ReleaseSyncError(`Release tag ${JSON.stringify(tag)} does not resolve to a commit.`);
+  }
+  return objectSha;
+}
+
 /** Discover, validate, download, and verify the latest stable release. */
 export async function discoverAndVerifyCandidate({
   token = null,
@@ -597,6 +621,7 @@ export async function discoverAndVerifyCandidate({
 } = {}) {
   const discovery = await discoverLatestStableRelease({ token, fetchImpl, apiTimeoutMs });
   const validated = validateReleaseForCandidate(discovery.latestRelease);
+  const tagCommit = await resolveTagCommit({ tag: validated.tag, token, fetchImpl, apiTimeoutMs });
   const verification = await downloadAndVerifyInstaller({
     tag: validated.tag,
     version: validated.version,
@@ -611,6 +636,8 @@ export async function discoverAndVerifyCandidate({
   return {
     candidate,
     verification,
+    releaseNotes: typeof validated.release?.body === 'string' ? validated.release.body : '',
+    tagCommit,
     discovery: {
       pagesScanned: discovery.pagesScanned,
       releasesScanned: discovery.releasesScanned,

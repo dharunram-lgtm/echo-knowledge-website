@@ -603,7 +603,7 @@ const JSONLD_RULES = {
     nodeType: 'WebPage',
     fields: {
       dateModified: (m) => formatIsoDate(m.release.publishedAt),
-      description: 'Release history and changelog for ECHO Knowledge on Windows, including {tag}, v1.2.1, and v1.2.0.',
+      description: 'Release history and changelog for ECHO Knowledge on Windows, including the latest release and all historical versions.',
     },
   },
   'features/knowledge-graph/index.html': {
@@ -874,11 +874,14 @@ function resolveSiteRoot(root) {
  * Validate all site pages against a manifest. Optional `contents` overrides
  * file reads (used to validate a proposed rendered site before writing).
  */
-export function validateSite(root, manifest, { contents = null } = {}) {
+export function validateSite(root, manifest, { contents = null, changelogEntry = null } = {}) {
   const manifestErrors = validateManifest(manifest);
   if (manifestErrors.length > 0) {
     return { ok: false, errors: manifestErrors.map((e) => `manifest: ${e}`), pages: 0 };
   }
+  const entry = changelogEntry
+    ? buildChangelogEntry(manifest, changelogEntry.releaseNotes, changelogEntry.tagCommit)
+    : null;
   const siteRoot = resolveSiteRoot(root);
   const errors = [];
   let pagesChecked = 0;
@@ -956,6 +959,15 @@ export function validateSite(root, manifest, { contents = null } = {}) {
       }
     }
 
+    // Changelog generation validation (when an entry is supplied).
+    if (entry) {
+      if (rel === 'changelog/index.html') {
+        errors.push(...validateChangelogPage(html, entry));
+      } else if (rel === 'index.html') {
+        errors.push(...validateHomepageChangelog(html, entry));
+      }
+    }
+
     // Historical content preservation checks.
     if (rel === 'documentation/index.html') {
       if (!/"@type"\s*:\s*"TechArticle"/.test(html) || !/"datePublished"\s*:\s*"2026-11-13"/.test(html)) {
@@ -1030,12 +1042,15 @@ function writeFilesAtomically(root, files) {
  * Render all site pages in memory, validate the proposed output, then
  * atomically write only changed files when write=true.
  */
-export function renderSite(root, manifest, { write = false } = {}) {
+export function renderSite(root, manifest, { write = false, changelogEntry = null } = {}) {
   assertValidManifest(manifest);
   const siteRoot = resolveSiteRoot(root);
   const proposed = {};
   const changedFiles = [];
   const errors = [];
+  const entry = changelogEntry
+    ? buildChangelogEntry(manifest, changelogEntry.releaseNotes, changelogEntry.tagCommit)
+    : null;
 
   for (const rel of PAGES) {
     const filePath = path.join(siteRoot, rel);
@@ -1048,7 +1063,13 @@ export function renderSite(root, manifest, { write = false } = {}) {
     }
     let result;
     try {
-      result = renderHtml(html, manifest, rel);
+      // Changelog generation runs on the original page content, before release
+      // markers are rendered. The demoted previous-release section must keep its
+      // own release values instead of inheriting the new release's marker values.
+      let source = html;
+      if (entry && rel === 'changelog/index.html') source = updateChangelogPage(source, entry);
+      else if (entry && rel === 'index.html') source = updateHomepageChangelog(source, entry);
+      result = renderHtml(source, manifest, rel);
     } catch (error) {
       errors.push(`${rel}: ${error.message}`);
       continue;
@@ -1058,7 +1079,7 @@ export function renderSite(root, manifest, { write = false } = {}) {
       continue;
     }
     proposed[rel] = result.output;
-    if (result.changed) changedFiles.push(rel);
+    if (result.output !== html) changedFiles.push(rel);
   }
 
   if (errors.length > 0) {
@@ -1066,7 +1087,7 @@ export function renderSite(root, manifest, { write = false } = {}) {
   }
 
   // Validate the full proposed output before touching any file.
-  const validation = validateSite(siteRoot, manifest, { contents: proposed });
+  const validation = validateSite(siteRoot, manifest, { contents: proposed, changelogEntry });
   if (!validation.ok) {
     throw new ReleaseSyncError(`Rendered output failed validation:\n - ${validation.errors.join('\n - ')}`, validation.errors);
   }
@@ -1076,6 +1097,318 @@ export function renderSite(root, manifest, { write = false } = {}) {
   }
 
   return { changedFiles, pages: PAGES.length, written: write && changedFiles.length > 0 };
+}
+
+// ---------------------------------------------------------------------------
+// Changelog generation (ERSE)
+// ---------------------------------------------------------------------------
+
+function removeReleaseMarkers(text) {
+  return String(text)
+    .replace(/\sdata-release-field="[^"]*"/g, '')
+    .replace(/\sdata-release-template="[^"]*"/g, '');
+}
+
+function inlineMarkdownToHtml(text) {
+  const escaped = escapeHtml(text);
+  return escaped
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+
+export function parseReleaseNotes(body) {
+  const sections = {};
+  let current = null;
+  for (const line of String(body || '').split(/\r?\n/)) {
+    const trimmed = line.trim();
+    const h3 = /^###\s+(.+)$/.exec(trimmed);
+    if (h3) {
+      current = h3[1].trim();
+      sections[current] = [];
+      continue;
+    }
+    const h2 = /^##\s+(.+)$/.exec(trimmed);
+    if (h2) {
+      current = null;
+      continue;
+    }
+    if (current && /^\s*[-*]\s+/.test(line)) {
+      const text = line.replace(/^\s*[-*]\s+/, '').trim();
+      if (text) sections[current].push(text);
+    }
+  }
+  const find = (name) => {
+    const key = Object.keys(sections).find((k) => k.toLowerCase() === name.toLowerCase());
+    return key ? sections[key] : [];
+  };
+  return {
+    highlights: find('Highlights'),
+    installer: find('Windows x64 Installer').length ? find('Windows x64 Installer') : find('Installer'),
+    limitations: find('Known Limitations').length ? find('Known Limitations') : find('Known limitations'),
+  };
+}
+
+export function buildChangelogEntry(manifest, releaseNotes, tagCommit) {
+  assertValidManifest(manifest);
+  if (typeof tagCommit !== 'string' || !/^[0-9a-f]{40}$/.test(tagCommit)) {
+    throw new ReleaseSyncError('Invalid changelog tag commit; expected 40 hex characters.');
+  }
+  const notes = parseReleaseNotes(releaseNotes);
+  if (notes.highlights.length === 0) {
+    throw new ReleaseSyncError('Official release notes contain no parseable "### Highlights" bullets; refusing to generate changelog content.');
+  }
+  const plain = (text) => text.replace(/\*\*/g, '').replace(/`/g, '');
+  const highlightsHtml = notes.highlights.map((b) => `            <li>${inlineMarkdownToHtml(b)}</li>`).join('\n');
+  const limitationsHtml = notes.limitations.map((b) => `            <li>${inlineMarkdownToHtml(b)}</li>`).join('\n');
+  const labels = notes.highlights
+    .map((b) => {
+      const m = b.match(/^\*\*([^*]+)\*\*/);
+      return m ? plain(m[1]).replace(/:$/, '').trim() : '';
+    })
+    .filter(Boolean);
+  const summary = labels.length
+    ? `Highlights include ${labels.slice(0, -1).join(', ')}${labels.length > 1 ? ' and ' : ''}${labels[labels.length - 1]}.`
+    : `Highlights and details for ${manifest.release.title}.`;
+  const homepageBullets = labels.length ? labels : notes.highlights.map((b) => plain(b).slice(0, 80));
+  return {
+    id: `v${manifest.release.version.replace(/\./g, '-')}`,
+    tag: manifest.release.tag,
+    version: manifest.release.version,
+    title: manifest.release.title,
+    publishedAt: manifest.release.publishedAt,
+    dateHuman: formatHumanDate(manifest.release.publishedAt),
+    datetime: formatIsoDate(manifest.release.publishedAt),
+    commit: tagCommit,
+    releaseUrl: manifest.release.releaseUrl,
+    downloadUrl: manifest.installer.downloadUrl,
+    filename: manifest.installer.filename,
+    sizeBytes: manifest.installer.sizeBytes,
+    sha256: manifest.installer.sha256,
+    highlights: notes.highlights,
+    limitations: notes.limitations,
+    highlightsHtml,
+    limitationsHtml,
+    summary,
+    homepageBullets,
+  };
+}
+
+function findLatestChangelogSection(html) {
+  const marker = '<!-- Release ';
+  const latestMarker = ' (Latest) -->';
+  let start = html.indexOf(marker);
+  while (start !== -1) {
+    const endMarker = html.indexOf(latestMarker, start);
+    if (endMarker !== -1) {
+      const commentEnd = endMarker + latestMarker.length;
+      const sectionStart = html.indexOf('<section', commentEnd);
+      const sectionEnd = html.indexOf('</section>', sectionStart);
+      if (sectionStart !== -1 && sectionEnd !== -1) {
+        return {
+          commentStart: start,
+          commentEnd,
+          sectionStart,
+          sectionEnd: sectionEnd + '</section>'.length,
+          comment: html.slice(start, commentEnd),
+          section: html.slice(sectionStart, sectionEnd + '</section>'.length),
+        };
+      }
+    }
+    start = html.indexOf(marker, start + 1);
+  }
+  return null;
+}
+
+function findSectionById(html, id) {
+  const start = html.indexOf(`<section id="${id}"`);
+  if (start === -1) return null;
+  const end = html.indexOf('</section>', start);
+  if (end === -1) return null;
+  return { start, end: end + '</section>'.length, section: html.slice(start, end + '</section>'.length) };
+}
+
+function buildChangelogSection(entry) {
+  const limitationsBlock = entry.limitationsHtml
+    ? `          <h3>Known Limitations</h3>\n          <ul>\n${entry.limitationsHtml}\n          </ul>\n`
+    : '';
+  return `        <section id="${entry.id}" class="changelog-item glass-elevated" style="margin-bottom: 2rem;">
+          <div class="changelog-header">
+            <span class="changelog-version">
+              <span data-release-field="version" data-release-template="{tag} — {title}">${entry.tag} — ${escapeHtml(entry.title)}</span>
+              <span class="brand-badge">Latest Release</span>
+            </span>
+            <span class="changelog-date"><time data-release-field="release-date" datetime="${entry.datetime}">${entry.dateHuman}</time> · Commit ${entry.commit}</span>
+          </div>
+          <p>${escapeHtml(entry.summary)}</p>
+          <ul>
+${entry.highlightsHtml}
+          </ul>
+${limitationsBlock}          <p style="margin-bottom: 0;">
+            <strong>Installer:</strong> <code data-release-field="installer-filename">${entry.filename}</code> (<span data-release-field="installer-size">${formatBytes(entry.sizeBytes)}</span>) ·
+            <a href="${entry.downloadUrl}" data-release-field="installer-download">Download Installer</a> ·
+            <a href="${entry.releaseUrl}" target="_blank" rel="noopener noreferrer" data-release-field="release-url"><span data-release-field="version" data-release-template="GitHub Release {tag} →">GitHub Release ${entry.tag} →</span></a>
+          </p>
+        </section>`;
+}
+
+function lineStartAt(html, index) {
+  return html.lastIndexOf('\n', index - 1) + 1;
+}
+
+function lineEndAt(html, index) {
+  const end = html.indexOf('\n', index);
+  return end === -1 ? html.length : end;
+}
+
+export function updateChangelogPage(html, entry) {
+  if (!entry || !entry.id) throw new ReleaseSyncError('Invalid changelog entry');
+  const newSection = buildChangelogSection(entry);
+  let output = html;
+  const candidateExisting = findSectionById(output, entry.id);
+  if (candidateExisting) {
+    const blockStart = lineStartAt(output, candidateExisting.start);
+    const blockEnd = lineEndAt(output, candidateExisting.end - 1);
+    output = output.slice(0, blockStart) + newSection + output.slice(blockEnd);
+  } else {
+    const latest = findLatestChangelogSection(output);
+    if (latest) {
+      const oldId = latest.section.match(/id="(v[\d-]+)"/)?.[1];
+      const staticOldSection = removeReleaseMarkers(latest.section)
+        .replace(/<span class="brand-badge">Latest Release<\/span>/, '<span class="brand-badge">Previous</span>');
+      const staticOldComment = latest.comment.replace(/\(Latest\)/, '(Previous)');
+      output = output.slice(0, latest.commentStart)
+        + `<!-- Release ${entry.tag} (Latest) -->\n${newSection}\n\n        ${staticOldComment}\n        ${staticOldSection}`
+        + output.slice(latest.sectionEnd);
+      if (oldId) {
+        const oldTocRe = new RegExp(`<li><a href="#${oldId}">[^<]*\\(Latest\\)</a></li>`);
+        const oldToc = output.match(oldTocRe)?.[0];
+        if (oldToc) {
+          const oldLabel = oldId.replace(/^v/, 'v').replace(/-/g, '.');
+          output = output.replace(oldTocRe, `<li><a href="#${entry.id}">${entry.tag} (Latest)</a></li>\n          <li><a href="#${oldId}">${oldLabel} (Previous)</a></li>`);
+        }
+      }
+    } else {
+      const idx = output.indexOf('<section id="');
+      if (idx >= 0) {
+        output = output.slice(0, idx) + `<!-- Release ${entry.tag} (Latest) -->\n${newSection}\n\n        ` + output.slice(idx);
+      }
+    }
+  }
+  return output;
+}
+
+function buildHomepageChangelogItem(entry) {
+  const bullets = entry.homepageBullets.map((b) => `              <li>${escapeHtml(b)}</li>`).join('\n');
+  return `          <div class="changelog-item glass-surface reveal">
+            <div class="changelog-header">
+              <span class="changelog-version">
+                <span data-release-field="version" data-release-template="{tag} — {title}">${entry.tag} — ${escapeHtml(entry.title)}</span>
+                <span class="brand-badge">Latest</span>
+              </span>
+              <span class="changelog-date"><time data-release-field="release-date" datetime="${entry.datetime}">${entry.dateHuman}</time> · Commit ${entry.commit}</span>
+            </div>
+            <ul class="changelog-items">
+${bullets}
+            </ul>
+          </div>`;
+}
+
+function findHomepageFirstItem(html, start) {
+  const itemStart = html.indexOf('<div class="changelog-item', start);
+  if (itemStart === -1) return null;
+  const nextItemStart = html.indexOf('<div class="changelog-item', itemStart + 1);
+  let firstItemEnd;
+  if (nextItemStart !== -1) {
+    firstItemEnd = html.lastIndexOf('</div>', nextItemStart);
+    if (firstItemEnd < itemStart) return null;
+    firstItemEnd += '</div>'.length;
+  } else {
+    const end = html.indexOf('</div>\n\n        </div>', itemStart);
+    if (end === -1) return null;
+    firstItemEnd = end + '</div>'.length;
+  }
+  return { start: itemStart, end: firstItemEnd, text: html.slice(itemStart, firstItemEnd) };
+}
+
+export function updateHomepageChangelog(html, entry) {
+  if (!entry || !entry.id) throw new ReleaseSyncError('Invalid changelog entry');
+  const newItem = buildHomepageChangelogItem(entry);
+  const marker = '<div id="changelog" class="changelog-list">';
+  const idx = html.indexOf(marker);
+  if (idx === -1) return html;
+  const start = idx + marker.length;
+  const firstItem = findHomepageFirstItem(html, start);
+  if (!firstItem) return html;
+  const normalizedExisting = removeReleaseMarkers(firstItem.text);
+  const normalizedNew = removeReleaseMarkers(newItem);
+  if (firstItem.text.includes(entry.commit) && normalizedExisting === normalizedNew) return html;
+  if (firstItem.text.includes(entry.commit)) {
+    const blockStart = lineStartAt(html, firstItem.start);
+    const blockEnd = lineEndAt(html, firstItem.end - 1);
+    return html.slice(0, blockStart) + newItem + html.slice(blockEnd);
+  }
+  const staticFirst = removeReleaseMarkers(firstItem.text)
+    .replace(/<span class="brand-badge">Latest<\/span>/, '<span class="brand-badge">Previous</span>');
+  const lineStart = lineStartAt(html, firstItem.start);
+  const indent = html.slice(lineStart, firstItem.start);
+  return html.slice(0, lineStart) + newItem + '\n\n' + indent + staticFirst + html.slice(firstItem.end);
+}
+
+export function validateChangelogPage(html, entry) {
+  const errors = [];
+  const sectionStart = html.indexOf(`<section id="${entry.id}"`);
+  if (sectionStart < 0) {
+    errors.push(`changelog/index.html: latest changelog section id="${entry.id}" is missing`);
+    return errors;
+  }
+  const sectionEnd = html.indexOf('</section>', sectionStart);
+  const section = sectionEnd < 0 ? '' : html.slice(sectionStart, sectionEnd + '</section>'.length);
+  if (!section.includes(entry.tag) || !section.includes(entry.commit)) {
+    errors.push(`changelog/index.html: latest changelog entry does not contain ${entry.tag} or commit ${entry.commit}`);
+  }
+  // Ensure at least one other section with a different commit (history preserved, no silent reuse).
+  const otherCommits = [...html.matchAll(/<section id="v[\d-]+"[\s\S]*?<\/section>/g)]
+    .map((m) => m[0])
+    .filter((s) => !s.includes(`<section id="${entry.id}"`))
+    .map((s) => (s.match(/Commit ([0-9a-f]{7,40})/)?.[1] || ''))
+    .filter(Boolean);
+  if (entry.id !== 'v1-3-0' && !otherCommits.includes('71de783')) {
+    errors.push('changelog/index.html: previous release (v1.3.0) history was not preserved');
+  }
+  if (otherCommits.includes(entry.commit)) {
+    errors.push('changelog/index.html: latest changelog entry silently reused a previous release commit');
+  }
+  if (entry.id !== 'v1-3-0' && section.includes('71de783')) {
+    errors.push('changelog/index.html: latest changelog entry still contains previous-release (v1.3.0) content');
+  }
+  const tocLatest = `<li><a href="#${entry.id}">${entry.tag} (Latest)</a></li>`;
+  if (!html.includes(tocLatest)) {
+    errors.push(`changelog/index.html: TOC is missing "${tocLatest}"`);
+  }
+  return errors;
+}
+
+export function validateHomepageChangelog(html, entry) {
+  const errors = [];
+  const marker = '<div id="changelog" class="changelog-list">';
+  const idx = html.indexOf(marker);
+  if (idx === -1) return errors;
+  const firstItem = findHomepageFirstItem(html, idx + marker.length);
+  if (!firstItem) {
+    errors.push('index.html: changelog list is empty');
+    return errors;
+  }
+  if (!firstItem.text.includes(entry.tag) || !firstItem.text.includes(entry.commit)) {
+    errors.push(`index.html: latest changelog item does not contain ${entry.tag} or commit ${entry.commit}`);
+  }
+  const otherItems = html.slice(firstItem.end);
+  if (entry.id !== 'v1-3-0' && !otherItems.includes('71de783')) {
+    errors.push('index.html: previous release changelog item was not preserved');
+  }
+  if (entry.id !== 'v1-3-0' && firstItem.text.includes('71de783')) {
+    errors.push('index.html: latest changelog item still contains previous-release (v1.3.0) content');
+  }
+  return errors;
 }
 
 export function getRepoRoot() {

@@ -6,6 +6,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import {
   CANDIDATE_V140,
+  RELEASE_NOTES_V140,
+  TAG_COMMIT_V140,
   PAGE_PATHS,
   REPO_ROOT,
   readBaseline,
@@ -71,6 +73,7 @@ function makePlan(siteRoot, candidateManifest = CANDIDATE_V140) {
     candidateManifest,
     verification: VERIFICATION_140,
     regressionTests: REGRESSION_PASS,
+    changelogEntry: { releaseNotes: RELEASE_NOTES_V140, tagCommit: TAG_COMMIT_V140 },
   });
 }
 

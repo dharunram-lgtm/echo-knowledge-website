@@ -250,6 +250,7 @@ export function buildPullRequestBody({
   changedFiles,
   verification,
   regressionTests,
+  changelogEntry = null,
   warnings = [],
 }) {
   assertValidManifest(localManifest);
@@ -305,19 +306,20 @@ export function buildPullRequestBody({
     '- Historical-content preservation: **PASS** — historical changelog entries, previous-release links, documentation `datePublished`, and version-specific historical prose are preserved and validated',
     '- Static no-JS content: **PASS** — release values are rendered into real static HTML; no JavaScript is required to read them',
     '- JSON-LD: **PASS** — all JSON-LD blocks parse and current-release fields synchronize while historical fields remain preserved',
+    '- Changelog generation: **PASS** — latest entry was generated from official release notes and the verified tag commit; previous release content and history are preserved',
     `- Regression tests: **${tests.status}**${tests.status === 'PASS' ? ` — ${tests.passed} passed, ${tests.failed} failed (${inlineCode(tests.command)})` : ` (${inlineCode(tests.command)})`}`,
     '- File boundary: **PASS** — only allowed release-sync files are changed',
     '',
     '### Warnings and deferred checks',
     '',
-    '- Manual changelog release-note prose and the latest changelog commit line are not auto-derived; review them before merging.',
+    '- Changelog content is auto-derived from the official release notes and tag commit; verify it matches the official release if the release notes change.',
     '- Screenshots and visual assets are not modified by ERSE.',
     '- Browser visual, keyboard, and no-JS runtime checks are not performed by this workflow; human review is required.',
     ...warnings.map((warning) => `- ${escapeMarkdown(warning)}`),
     '',
     '### Review checklist',
     '',
-    '- [ ] Confirm release-note prose and any manual changelog details',
+    '- [ ] Confirm auto-generated changelog matches official release notes and tag commit',
     '- [ ] Confirm no unrelated files are changed',
     '- [ ] Approve and merge through the normal protected-branch process',
     '- [ ] Allow the existing `Deploy GitHub Pages` workflow to publish after merge',
@@ -359,6 +361,7 @@ export function prepareCandidateChangeSet({
   localManifest,
   candidateManifest,
   verification,
+  changelogEntry = null,
 }) {
   const self = path.resolve(siteRoot);
   const baseline = validateSite(self, localManifest);
@@ -384,18 +387,18 @@ export function prepareCandidateChangeSet({
         fs.copyFileSync(path.join(self, rel), dest);
       }
     }
-    const renderResult = renderSite(tempDir, candidateManifest, { write: true });
+    const renderResult = renderSite(tempDir, candidateManifest, { write: true, changelogEntry });
     const pageChanged = [...renderResult.changedFiles];
     if (pageChanged.length === 0) {
       throw new ReleaseSyncError('Candidate manifest produced no static page changes; refusing to plan delivery.');
     }
     const changedFiles = assertAllowedChangedFiles(['data/release.json', ...pageChanged]);
-    const validation = validateSite(tempDir, candidateManifest);
+    const validation = validateSite(tempDir, candidateManifest, { changelogEntry });
     if (!validation.ok) {
       throw new ReleaseSyncError(`Candidate site validation failed:\n - ${validation.errors.join('\n - ')}`);
     }
     // A second application must be a no-op (deterministic, idempotent).
-    const second = renderSite(tempDir, candidateManifest, { write: false });
+    const second = renderSite(tempDir, candidateManifest, { write: false, changelogEntry });
     if (second.changedFiles.length !== 0) {
       throw new ReleaseSyncError('Candidate rendering is not idempotent; refusing to plan delivery.');
     }
@@ -425,6 +428,7 @@ export function buildDeliveryPlan({
   candidateManifest,
   verification,
   regressionTests,
+  changelogEntry = null,
   warnings = [],
 }) {
   const status = assertManifestAdvance(localManifest, candidateManifest);
@@ -461,6 +465,7 @@ export function buildDeliveryPlan({
     localManifest,
     candidateManifest,
     verification,
+    changelogEntry,
   });
   const branch = deriveBranchName(candidateManifest.release.version);
   const prTitle = derivePrTitle(candidateManifest);
@@ -491,6 +496,7 @@ export function buildDeliveryPlan({
     baseBranch: DELIVERY_BASE_BRANCH,
     baseManifest: structuredClone(localManifest),
     candidate: structuredClone(candidateManifest),
+    changelog: changelogEntry ? structuredClone(changelogEntry) : null,
     verification: changes.verification,
     changedFiles: changes.changedFiles,
     branch,
@@ -644,6 +650,11 @@ function parseAndValidatePlanJson(raw) {
   } else {
     throw new ReleaseSyncError('Plan artifact is missing installer verification metadata.');
   }
+  if (!isPlainObject(plan.changelog) || typeof plan.changelog.releaseNotes !== 'string'
+      || plan.changelog.releaseNotes.trim() === ''
+      || !/^[0-9a-f]{40}$/.test(plan.changelog.tagCommit || '')) {
+    throw new ReleaseSyncError('Plan artifact is missing a valid changelog entry.');
+  }
   const tests = normalizeRegressionTests(plan.checks?.regressionTests);
   if (tests.status !== 'PASS') {
     throw new ReleaseSyncError('Plan artifact does not record passing regression tests.');
@@ -718,7 +729,7 @@ export function loadAndValidatePlanArtifacts({ planDir, siteRoot }) {
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       fs.copyFileSync(path.join(self, rel), dest);
     }
-    const render = renderSite(tempDir, plan.candidate, { write: true });
+    const render = renderSite(tempDir, plan.candidate, { write: true, changelogEntry: plan.changelog });
     const expectedPages = [...render.changedFiles];
     if (expectedPages.length === 0) {
       throw new ReleaseSyncError('Candidate manifest produces no page changes.');
@@ -734,11 +745,11 @@ export function loadAndValidatePlanArtifacts({ planDir, siteRoot }) {
         throw new ReleaseSyncError(`Plan artifact proposed/${rel} does not match the deterministic rendered content.`);
       }
     }
-    const validation = validateSite(tempDir, plan.candidate);
+    const validation = validateSite(tempDir, plan.candidate, { changelogEntry: plan.changelog });
     if (!validation.ok) {
       throw new ReleaseSyncError(`Proposed plan artifact failed site validation:\n - ${validation.errors.join('\n - ')}`);
     }
-    const second = renderSite(tempDir, plan.candidate, { write: false });
+    const second = renderSite(tempDir, plan.candidate, { write: false, changelogEntry: plan.changelog });
     if (second.changedFiles.length !== 0) {
       throw new ReleaseSyncError('Proposed plan artifact is not idempotent.');
     }
@@ -1153,6 +1164,7 @@ export async function publishReleaseDelivery({
     changedFiles,
     verification: plan.verification,
     regressionTests: plan.checks?.regressionTests,
+    changelogEntry: plan.changelog,
   });
 
   const client = createGitHubClient({ token, fetchImpl });

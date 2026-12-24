@@ -10,6 +10,7 @@ import {
 } from '../../scripts/lib/release-core.mjs';
 import {
   ALLOWED_DOWNLOAD_HOSTS,
+  API_BASE,
   RELEASES_API_URL,
   buildCandidateManifest,
   compareManifests,
@@ -20,7 +21,7 @@ import {
   parseReleaseTitle,
   validateReleaseForCandidate,
 } from '../../scripts/lib/release-remote.mjs';
-import { CANDIDATE_V140, readBaseline } from './helpers.mjs';
+import { CANDIDATE_V140, TAG_COMMIT_V140, readBaseline } from './helpers.mjs';
 
 const TAG = 'v1.4.0';
 const VERSION = '1.4.0';
@@ -621,12 +622,16 @@ test('buildCandidateManifest produces a valid canonical manifest', () => {
 test('discoverAndVerifyCandidate orchestrates discovery, verification, manifest building, and safe headers', async () => {
   const before = installerTempDirs();
   const release = makeRelease({
+    body: '## ECHO Knowledge v1.4.0 — DOCX Support\n\n### Highlights\n- **DOCX Support:** Added native Word support.\n',
     assets: [makeAsset({ id: 812845006, size: BYTES.length, digest: `sha256:${BYTES_SHA.toLowerCase()}` })],
   });
   const calls = [];
   const fetchImpl = async (url, init) => {
     calls.push({ url, init });
     if (url === `${RELEASES_API_URL}?per_page=100&page=1`) return jsonResponse([release]);
+    if (url === `${API_BASE}/repos/dharunram-lgtm/Echo_Knowledge/git/ref/tags/${TAG}`) {
+      return jsonResponse({ object: { type: 'commit', sha: TAG_COMMIT_V140 } });
+    }
     if (url === CANONICAL_DOWNLOAD) {
       return streamResponse([BYTES], { status: 200, headers: { 'content-length': String(BYTES.length) } });
     }
@@ -640,10 +645,17 @@ test('discoverAndVerifyCandidate orchestrates discovery, verification, manifest 
   assert.equal(result.discovery.latestTag, 'v1.4.0');
   assert.equal(result.discovery.pagesScanned, 1);
   assert.equal(result.discovery.releasesScanned, 1);
+  assert.equal(result.tagCommit, TAG_COMMIT_V140);
+  assert.ok(result.releaseNotes.includes('DOCX Support'));
   assert.deepEqual(validateManifest(result.candidate), []);
-  assert.deepEqual(calls.map((call) => call.url), [`${RELEASES_API_URL}?per_page=100&page=1`, CANONICAL_DOWNLOAD]);
+  assert.deepEqual(calls.map((call) => call.url), [
+    `${RELEASES_API_URL}?per_page=100&page=1`,
+    `${API_BASE}/repos/dharunram-lgtm/Echo_Knowledge/git/ref/tags/${TAG}`,
+    CANONICAL_DOWNLOAD,
+  ]);
   assert.equal(calls[0].init.headers.Authorization, 'Bearer read-only-token');
-  assert.equal(calls[1].init.headers.Authorization, undefined);
+  assert.equal(calls[1].init.headers.Authorization, 'Bearer read-only-token');
+  assert.equal(calls[2].init.headers.Authorization, undefined);
   assert.deepEqual(installerTempDirs(), before);
 
   // A mismatched official digest fails the whole candidate flow.
@@ -654,6 +666,9 @@ test('discoverAndVerifyCandidate orchestrates discovery, verification, manifest 
     () => discoverAndVerifyCandidate({
       fetchImpl: async (url) => {
         if (url === `${RELEASES_API_URL}?per_page=100&page=1`) return jsonResponse([badDigestRelease]);
+        if (url === `${API_BASE}/repos/dharunram-lgtm/Echo_Knowledge/git/ref/tags/${TAG}`) {
+          return jsonResponse({ object: { type: 'commit', sha: TAG_COMMIT_V140 } });
+        }
         if (url === CANONICAL_DOWNLOAD) return streamResponse([BYTES], { status: 200 });
         throw new Error(`unexpected URL ${url}`);
       },

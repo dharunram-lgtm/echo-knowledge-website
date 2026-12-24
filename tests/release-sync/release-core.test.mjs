@@ -27,6 +27,11 @@ import {
 } from '../../scripts/lib/release-core.mjs';
 import {
   CANDIDATE_V140,
+  CANDIDATE_V150,
+  RELEASE_NOTES_V140,
+  RELEASE_NOTES_V150,
+  TAG_COMMIT_V140,
+  TAG_COMMIT_V150,
   PAGE_PATHS,
   REPO_ROOT,
   copyPagesToTemp,
@@ -324,7 +329,7 @@ test('apply renders a new release into the seven pages, preserves history, and i
   const dir = copyPagesToTemp();
   try {
     const before = snapshotPages(REPO_ROOT);
-    const first = renderSite(dir, candidate, { write: true });
+    const first = renderSite(dir, candidate, { write: true, changelogEntry: { releaseNotes: RELEASE_NOTES_V140, tagCommit: TAG_COMMIT_V140 } });
     assert.equal(first.written, true);
     assert.equal(first.pages, 7);
     assert.deepEqual(first.changedFiles, PAGE_PATHS);
@@ -332,7 +337,6 @@ test('apply renders a new release into the seven pages, preserves history, and i
     const rendered = snapshotPages(dir);
     for (const rel of PAGE_PATHS) {
       assert.notEqual(rendered[rel], before[rel]);
-      assert.equal(rendered[rel].split('\n').length, before[rel].split('\n').length, `${rel}: line count changed`);
       assert.ok(rendered[rel].includes('v1.4.0'), `${rel}: missing v1.4.0`);
       const check = renderHtml(rendered[rel], candidate, rel);
       assert.deepEqual(check.errors, []);
@@ -340,12 +344,20 @@ test('apply renders a new release into the seven pages, preserves history, and i
       assert.deepEqual(check.jsonldMismatches, []);
       assert.equal(check.changed, false);
     }
-    assert.deepEqual(validateSite(dir, candidate).errors, []);
+    assert.deepEqual(validateSite(dir, candidate, { changelogEntry: { releaseNotes: RELEASE_NOTES_V140, tagCommit: TAG_COMMIT_V140 } }).errors, []);
 
-    const second = renderSite(dir, candidate, { write: true });
+    const second = renderSite(dir, candidate, { write: true, changelogEntry: { releaseNotes: RELEASE_NOTES_V140, tagCommit: TAG_COMMIT_V140 } });
     assert.equal(second.written, false);
     assert.deepEqual(second.changedFiles, []);
     assert.deepEqual(snapshotPages(dir), rendered);
+
+    // The new release entry is generated from official notes and commit.
+    assert.ok(rendered['changelog/index.html'].includes('DOCX Support'));
+    assert.ok(rendered['changelog/index.html'].includes('d04373d5aff234cf681e1868e6149d3cca97bc66'));
+    assert.ok(rendered['changelog/index.html'].includes('v1.3.0 (Previous)'));
+    assert.ok(rendered['changelog/index.html'].includes('v1.3.0 — UI Improvements &amp; Fluent Design'));
+    assert.ok(rendered['index.html'].includes('d04373d5aff234cf681e1868e6149d3cca97bc66'));
+    assert.ok(rendered['index.html'].includes('v1.3.0 — UI Improvements &amp; Fluent Design'));
 
     // Historical changelog entries are byte-for-byte untouched.
     const historyNeedles = [
@@ -372,6 +384,118 @@ test('apply renders a new release into the seven pages, preserves history, and i
     assert.ok(rendered['index.html'].includes('OCR is not included in v1.3.0'));
     assert.ok(rendered['index.html'].includes('prior to the v1.3.0 Mica Fluent Glass refresh'));
     assert.ok(rendered['changelog/index.html'].includes('v1.2.1 — Knowledge Graph Cleanup'));
+  } finally {
+    removeTempDir(dir);
+  }
+});
+
+test('changelog generation preserves consecutive releases without silently reusing content', () => {
+  const dir = copyPagesToTemp();
+  try {
+    const entry140 = { releaseNotes: RELEASE_NOTES_V140, tagCommit: TAG_COMMIT_V140 };
+    const entry150 = { releaseNotes: RELEASE_NOTES_V150, tagCommit: TAG_COMMIT_V150 };
+    const v140 = renderSite(dir, CANDIDATE_V140, { write: true, changelogEntry: entry140 });
+    assert.equal(v140.written, true);
+    const after140 = snapshotPages(dir);
+    assert.ok(after140['changelog/index.html'].includes('v1.3.0 (Previous)'));
+    assert.ok(after140['changelog/index.html'].includes(TAG_COMMIT_V140));
+    assert.ok(after140['changelog/index.html'].includes('71de783'));
+
+    const v150 = renderSite(dir, CANDIDATE_V150, { write: true, changelogEntry: entry150 });
+    assert.equal(v150.written, true);
+    const after150 = snapshotPages(dir);
+    const changelog = after150['changelog/index.html'];
+    assert.ok(changelog.includes('v1.5.0 (Latest)'));
+    assert.ok(changelog.includes('v1.4.0 (Previous)'));
+    assert.ok(changelog.includes('v1.3.0 (Previous)'));
+    assert.ok(changelog.includes(TAG_COMMIT_V150));
+    assert.ok(changelog.includes(TAG_COMMIT_V140));
+    assert.ok(changelog.includes('71de783'));
+    assert.equal((changelog.match(/<section id="v1-5-0"/g) || []).length, 1);
+    assert.equal((changelog.match(/<section id="v1-4-0"/g) || []).length, 1);
+    assert.equal((changelog.match(/<section id="v1-3-0"/g) || []).length, 1);
+    assert.ok(after150['index.html'].includes(TAG_COMMIT_V150));
+    assert.ok(after150['index.html'].includes(TAG_COMMIT_V140));
+
+    const second = renderSite(dir, CANDIDATE_V150, { write: true, changelogEntry: entry150 });
+    assert.equal(second.written, false);
+    assert.deepEqual(snapshotPages(dir), after150);
+  } finally {
+    removeTempDir(dir);
+  }
+});
+
+test('changelog generation never reuses previous-release prose and requires official highlights', () => {
+  const dir = copyPagesToTemp();
+  try {
+    const entry = { releaseNotes: RELEASE_NOTES_V140, tagCommit: TAG_COMMIT_V140 };
+    const before = snapshotPages(dir);
+    const result = renderSite(dir, candidate, { write: true, changelogEntry: entry });
+    assert.equal(result.written, true);
+    const rendered = snapshotPages(dir);
+
+    // New release entry is generated purely from the official notes and tag commit.
+    const changelog = rendered['changelog/index.html'];
+    const newStart = changelog.indexOf('<section id="v1-4-0"');
+    const newEnd = changelog.indexOf('</section>', newStart);
+    assert.ok(newStart >= 0 && newEnd > newStart);
+    const newSection = changelog.slice(newStart, newEnd);
+    assert.ok(newSection.includes('DOCX Support'));
+    assert.ok(newSection.includes(TAG_COMMIT_V140));
+    assert.ok(newSection.includes('Native Word (<code>.docx</code>) Support'));
+    assert.ok(newSection.includes('Legacy <code>.doc</code> format is not supported.'));
+    assert.ok(!newSection.includes('71de783'), 'new entry must not reuse the previous release commit');
+    assert.ok(!newSection.includes('Fluent Glass'), 'new entry must not reuse previous release prose');
+
+    // Demoted previous release keeps its own values instead of the new release's marker values.
+    const oldStart = changelog.indexOf('<section id="v1-3-0"');
+    const oldEnd = changelog.indexOf('</section>', oldStart);
+    const oldSection = changelog.slice(oldStart, oldEnd);
+    assert.ok(oldSection.includes('v1.3.0 — UI Improvements &amp; Fluent Design'));
+    assert.ok(oldSection.includes('datetime="2026-11-29"'));
+    assert.ok(oldSection.includes('4,247,232 bytes'));
+    assert.ok(oldSection.includes('ECHO.Knowledge_1.3.0_x64-setup.exe'));
+    assert.ok(oldSection.includes('Commit 71de783'));
+    assert.ok(oldSection.includes('Windows 11 Fluent Glass UI'));
+    assert.ok(!oldSection.includes('data-release-field='), 'demoted history must be static');
+    assert.ok(!oldSection.includes(TAG_COMMIT_V140));
+
+    // Homepage: new bullets from official notes; demoted entry keeps its bullets and commit.
+    const homepage = rendered['index.html'];
+    const listStart = homepage.indexOf('<div id="changelog" class="changelog-list">');
+    const firstItemStart = homepage.indexOf('<div class="changelog-item', listStart);
+    const secondItemStart = homepage.indexOf('<div class="changelog-item', firstItemStart + 1);
+    const firstItem = homepage.slice(firstItemStart, secondItemStart);
+    assert.ok(firstItem.includes('DOCX Support'));
+    assert.ok(firstItem.includes(TAG_COMMIT_V140));
+    assert.ok(firstItem.includes('Native Word (.docx) Support'));
+    assert.ok(firstItem.includes('Full Pipeline Integration'));
+    assert.ok(!firstItem.includes('71de783'), 'homepage latest item must not reuse the previous commit');
+    assert.ok(!firstItem.includes('Fluent Glass'), 'homepage latest item must not reuse previous bullets');
+    const rest = homepage.slice(secondItemStart);
+    assert.ok(rest.includes('Commit 71de783'));
+    assert.ok(rest.includes('Windows 11 Mica-inspired Fluent Glass UI'));
+
+    for (const rel of PAGE_PATHS) {
+      if (rel === 'changelog/index.html' || rel === 'index.html') continue;
+      assert.notEqual(rendered[rel], before[rel], rel);
+    }
+
+    // Missing official highlights fail closed without writing any page.
+    const fresh = copyPagesToTemp();
+    try {
+      const freshBefore = snapshotPages(fresh);
+      assert.throws(
+        () => renderSite(fresh, candidate, {
+          write: true,
+          changelogEntry: { releaseNotes: '## ECHO Knowledge v1.4.0 — DOCX Support\n\nNo highlight section here.\n', tagCommit: TAG_COMMIT_V140 },
+        }),
+        (error) => error instanceof ReleaseSyncError && /no parseable "### Highlights"/.test(error.message),
+      );
+      assert.deepEqual(snapshotPages(fresh), freshBefore, 'missing notes must not write any page');
+    } finally {
+      removeTempDir(fresh);
+    }
   } finally {
     removeTempDir(dir);
   }

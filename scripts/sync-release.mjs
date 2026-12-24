@@ -319,6 +319,10 @@ async function main() {
       candidateManifest: remote.candidate,
       verification: remote.verification,
       regressionTests,
+      changelogEntry: {
+        releaseNotes: remote.releaseNotes,
+        tagCommit: remote.tagCommit,
+      },
     });
     const written = writePlanArtifacts({ outDir: planOut, planResult });
     console.log(`Plan artifacts written: ${toDisplayPath(written)} (website repository files were not modified)`);
