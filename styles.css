@@ -42,11 +42,26 @@
   --section-py: 6rem;
   --section-py-sm: 4rem;
 
-  /* Motion */
-  --ease-fluent: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --transition-base: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Motion System */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-fluent: var(--ease-smooth);
+  --motion-fast: 160ms;
+  --motion-normal: 280ms;
+  --motion-slow: 560ms;
+  --motion-reveal: 600ms;
+  --motion-press: 110ms;
+  --transition-fast: var(--motion-fast) var(--ease-smooth);
+  --transition-base: var(--motion-normal) var(--ease-smooth);
   --transition-theme: 280ms ease;
+  --interaction-scale: 1.032;
+  --interaction-press-scale: 0.955;
+  --interaction-lift: -2.5px;
+  --interaction-card-scale: 1.018;
+  --interaction-card-press-scale: 0.992;
+  --interaction-card-lift: -5px;
+  --reveal-distance: 20px;
+  --reveal-stagger: 70ms;
 }
 
 /* ==========================================================================
@@ -92,6 +107,7 @@
   --glass-elevated-border: rgba(9, 9, 11, 0.12);
   --glass-elevated-highlight: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
   --glass-elevated-shadow: 0 24px 60px -12px rgba(9, 9, 11, 0.12), 0 4px 16px rgba(9, 9, 11, 0.05);
+  --interaction-shadow: 0 12px 28px rgba(9, 9, 11, 0.08), 0 2px 6px rgba(9, 9, 11, 0.04);
 
   --glass-subtle-bg: rgba(246, 247, 249, 0.78);
   --glass-subtle-border: rgba(9, 9, 11, 0.08);
@@ -161,6 +177,7 @@
   --glass-elevated-border: rgba(200, 164, 93, 0.22);
   --glass-elevated-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.11), inset 0 0 0 1px rgba(200, 164, 93, 0.08);
   --glass-elevated-shadow: 0 28px 68px -12px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --interaction-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.03);
 
   --glass-subtle-bg: rgba(14, 14, 18, 0.72);
   --glass-subtle-border: rgba(255, 255, 255, 0.08);
@@ -429,15 +446,17 @@ section[id] {
     background-color var(--transition-fast),
     border-color var(--transition-fast),
     box-shadow var(--transition-fast),
-    transform var(--transition-fast),
-    color var(--transition-fast);
+    color var(--transition-fast),
+    transform var(--motion-normal) var(--ease-spring);
   white-space: nowrap;
   outline: none;
   position: relative;
 }
 
-.btn:active {
-  transform: scale(0.985);
+.btn:not(:disabled):not([aria-disabled="true"]):active {
+  transform: translateY(0) scale(var(--interaction-press-scale));
+  transition-duration: var(--motion-press);
+  transition-timing-function: var(--ease-smooth);
 }
 
 .btn-primary {
@@ -456,12 +475,14 @@ section[id] {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
     0 6px 18px rgba(var(--brand-blue-rgb), 0.36);
-  transform: translateY(-1px);
+  transform: translateY(var(--interaction-lift)) scale(var(--interaction-scale));
 }
 
 .btn-primary:active {
   background-color: var(--brand-blue-active);
-  transform: translateY(0) scale(0.985);
+  transform: translateY(0) scale(var(--interaction-press-scale));
+  transition-duration: var(--motion-press);
+  transition-timing-function: var(--ease-smooth);
 }
 
 .btn-primary:focus-visible {
@@ -486,11 +507,18 @@ section[id] {
   background-color: var(--btn-secondary-hover);
   border-color: var(--btn-secondary-border-hover);
   color: var(--text-primary);
-  transform: translateY(-1px);
+  box-shadow: var(--glass-surface-highlight), var(--interaction-shadow);
+  transform: translateY(var(--interaction-lift)) scale(var(--interaction-scale));
 }
 
 .btn-secondary:focus-visible {
   box-shadow: 0 0 0 3px rgba(var(--brand-blue-rgb), 0.32);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  transform: none !important;
+  transition: none;
 }
 
 .btn-sm {
@@ -690,12 +718,19 @@ section[id] {
   transition:
     background-color var(--transition-fast),
     border-color var(--transition-fast),
-    transform var(--transition-fast);
+    transform var(--motion-normal) var(--ease-spring);
 }
 
 .theme-toggle:hover {
   background-color: var(--btn-secondary-hover);
   border-color: var(--brand-blue);
+  transform: scale(1.04);
+}
+
+.theme-toggle:active {
+  transform: scale(0.94);
+  transition-duration: var(--motion-press);
+  transition-timing-function: var(--ease-smooth);
 }
 
 .theme-toggle:focus-visible {
@@ -725,9 +760,19 @@ section[id] {
   border-radius: var(--radius-sm);
   border: 1px solid var(--btn-secondary-border);
   background-color: var(--btn-secondary-bg);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--motion-normal) var(--ease-spring);
 }
 .mobile-toggle:hover {
   border-color: var(--brand-blue);
+  transform: scale(1.04);
+}
+.mobile-toggle:active {
+  transform: scale(0.94);
+  transition-duration: var(--motion-press);
+  transition-timing-function: var(--ease-smooth);
 }
 .mobile-toggle:focus-visible {
   outline: 2px solid var(--brand-blue);
@@ -753,15 +798,25 @@ section[id] {
     top: calc(var(--nav-height) + var(--nav-offset) + 8px);
     left: 1.25rem;
     right: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
     background: var(--glass-fallback-elevated);
     background-color: var(--glass-overlay-bg);
     border: 1px solid var(--glass-elevated-border);
     border-radius: var(--radius-lg);
     box-shadow: var(--glass-elevated-shadow);
     padding: 1.25rem;
-    flex-direction: column;
-    gap: 0.35rem;
     z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-10px) scale(0.985);
+    transform-origin: top center;
+    transition:
+      opacity var(--motion-fast) var(--ease-smooth),
+      transform var(--motion-fast) var(--ease-smooth),
+      visibility 0s linear var(--motion-fast);
   }
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     .mobile-menu {
@@ -770,7 +825,14 @@ section[id] {
     }
   }
   .mobile-menu.open {
-    display: flex;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+    transition:
+      opacity var(--motion-normal) var(--ease-smooth),
+      transform var(--motion-normal) var(--ease-spring),
+      visibility 0s linear 0s;
   }
   .mobile-menu > a {
     padding: 0.65rem 0.75rem;
@@ -778,6 +840,9 @@ section[id] {
     font-size: 0.9375rem;
     font-weight: 500;
     color: var(--text-secondary);
+    transition:
+      color var(--transition-fast),
+      background-color var(--transition-fast);
   }
   .mobile-menu > a:hover {
     color: var(--text-primary);
@@ -1033,12 +1098,6 @@ section[id] {
   padding: 1.35rem 1.5rem;
 }
 
-.pillar-item:hover {
-  border-color: var(--glass-surface-border-hover);
-  background-color: var(--glass-surface-hover);
-  transform: translateY(-2px);
-}
-
 .pillar-header {
   display: flex;
   align-items: center;
@@ -1180,12 +1239,6 @@ section[id] {
   padding: 1.6rem;
 }
 
-.technical-card:hover {
-  border-color: var(--glass-surface-border-hover);
-  background-color: var(--glass-surface-hover);
-  transform: translateY(-2px);
-}
-
 .technical-icon-wrap {
   width: 40px;
   height: 40px;
@@ -1285,12 +1338,20 @@ section[id] {
     background-color var(--transition-fast),
     color var(--transition-fast),
     border-color var(--transition-fast),
-    box-shadow var(--transition-fast);
+    box-shadow var(--transition-fast),
+    transform var(--motion-normal) var(--ease-spring);
 }
 
 .showcase-tab:hover {
   color: var(--text-primary);
   background-color: rgba(var(--brand-blue-rgb), 0.08);
+  transform: scale(1.025);
+}
+
+.showcase-tab:active {
+  transform: scale(0.97);
+  transition-duration: var(--motion-press);
+  transition-timing-function: var(--ease-smooth);
 }
 
 .showcase-tab.active {
@@ -1339,12 +1400,6 @@ section[id] {
   padding: 1.4rem 1.25rem;
   display: flex;
   flex-direction: column;
-}
-
-.workflow-step:hover {
-  border-color: var(--glass-surface-border-hover);
-  background-color: var(--glass-surface-hover);
-  transform: translateY(-2px);
 }
 
 .workflow-step-num {
@@ -1420,10 +1475,6 @@ section[id] {
   border-radius: var(--radius-lg);
   padding: 2rem;
   min-width: 0;
-}
-
-.privacy-card:hover {
-  border-color: var(--glass-surface-border-hover);
 }
 
 .privacy-card-title {
@@ -1539,12 +1590,6 @@ section[id] {
   padding: 1.35rem;
   display: flex;
   flex-direction: column;
-}
-
-.tech-item:hover {
-  border-color: var(--glass-surface-border-hover);
-  background-color: var(--glass-surface-hover);
-  transform: translateY(-2px);
 }
 
 .tech-name {
@@ -1700,12 +1745,23 @@ section[id] {
   background-color: var(--btn-secondary-bg);
   border: 1px solid var(--btn-secondary-border);
   border-radius: var(--radius-xs);
-  transition: all var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--motion-normal) var(--ease-spring);
 }
 
 .copy-btn:hover {
   color: var(--text-primary);
   border-color: var(--brand-blue);
+  transform: scale(1.04);
+}
+
+.copy-btn:active {
+  transform: scale(0.95);
+  transition-duration: var(--motion-press);
+  transition-timing-function: var(--ease-smooth);
 }
 
 .copy-btn.copied {
@@ -2175,7 +2231,9 @@ section[id] {
   height: 18px;
   stroke: var(--text-secondary);
   stroke-width: 2;
-  transition: transform var(--transition-base), stroke var(--transition-fast);
+  transition:
+    transform var(--motion-normal) var(--ease-spring),
+    stroke var(--transition-fast);
   flex-shrink: 0;
 }
 
@@ -2474,7 +2532,10 @@ section[id] {
   font-size: 0.85rem;
   line-height: 1.4;
   color: var(--text-secondary);
-  transition: all var(--transition-fast);
+  transition:
+    color var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
 .article-toc a:hover {
@@ -2609,17 +2670,89 @@ section[id] {
 }
 
 /* ==========================================================================
-   Subtle Scroll Reveal (Respects prefers-reduced-motion)
+   Premium Elastic Motion System
    ========================================================================== */
-.reveal {
-  opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 420ms var(--ease-fluent), transform 420ms var(--ease-fluent);
+
+/* Primary download CTAs use the upper end of the spring range. */
+.download-actions .btn-primary,
+.page-cta-actions .btn-primary,
+.mobile-actions .btn-primary {
+  --interaction-scale: 1.036;
+  --interaction-lift: -3px;
 }
 
-.reveal.visible {
+/* Interactive cards: restrained lift, elastic hover, gentle press. */
+.pillar-item,
+.technical-card,
+.privacy-card,
+.workflow-step,
+.tech-item,
+.feature-mini-card {
+  transition:
+    background-color var(--motion-normal) var(--ease-smooth),
+    border-color var(--motion-normal) var(--ease-smooth),
+    box-shadow var(--motion-normal) var(--ease-smooth),
+    transform var(--motion-normal) var(--ease-spring);
+}
+
+.pillar-item:hover,
+.technical-card:hover,
+.privacy-card:hover,
+.workflow-step:hover,
+.tech-item:hover,
+.feature-mini-card:hover {
+  border-color: var(--glass-surface-border-hover);
+  background-color: var(--glass-surface-hover);
+  box-shadow: var(--glass-surface-highlight), var(--interaction-shadow);
+  transform: translateY(var(--interaction-card-lift)) scale(var(--interaction-card-scale));
+}
+
+.pillar-item:active,
+.technical-card:active,
+.privacy-card:active,
+.workflow-step:active,
+.tech-item:active,
+.feature-mini-card:active {
+  transform: translateY(-1px) scale(var(--interaction-card-press-scale));
+  transition-duration: var(--motion-press);
+  transition-timing-function: var(--ease-smooth);
+}
+
+/* FAQ items are full-width interactive cards: elevate without moving layout. */
+.faq-item {
+  transition:
+    border-color var(--motion-normal) var(--ease-smooth),
+    box-shadow var(--motion-normal) var(--ease-smooth);
+}
+
+.faq-item:hover,
+.faq-item.open {
+  box-shadow: var(--glass-surface-highlight), var(--interaction-shadow);
+}
+
+/* ==========================================================================
+   One-Time Scroll Reveal (JS-enhanced, respects prefers-reduced-motion)
+   ========================================================================== */
+html.motion-ready .reveal {
+  opacity: 0;
+  translate: 0 var(--reveal-distance);
+}
+
+html.motion-ready .reveal.visible {
   opacity: 1;
-  transform: translateY(0);
+  translate: 0 0;
+  animation: revealIn var(--motion-reveal) var(--ease-smooth) var(--reveal-delay, 0ms) both;
+}
+
+@keyframes revealIn {
+  from {
+    opacity: 0;
+    translate: 0 var(--reveal-distance);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 /* Accessibility: prefers-reduced-motion */
@@ -2631,7 +2764,41 @@ section[id] {
     transition: none !important;
     animation: none !important;
   }
-  .reveal {
+  .reveal,
+  html.motion-ready .reveal {
+    opacity: 1 !important;
+    translate: none !important;
+    transform: none !important;
+    transition-delay: 0ms !important;
+  }
+  .btn,
+  .btn:hover,
+  .btn:active,
+  .theme-toggle:hover,
+  .theme-toggle:active,
+  .mobile-toggle:hover,
+  .mobile-toggle:active,
+  .showcase-tab:hover,
+  .showcase-tab:active,
+  .copy-btn:hover,
+  .copy-btn:active,
+  .pillar-item:hover,
+  .pillar-item:active,
+  .technical-card:hover,
+  .technical-card:active,
+  .workflow-step:hover,
+  .workflow-step:active,
+  .privacy-card:hover,
+  .privacy-card:active,
+  .tech-item:hover,
+  .tech-item:active,
+  .feature-mini-card:hover,
+  .feature-mini-card:active,
+  .mobile-menu,
+  .mobile-menu.open {
+    transform: none !important;
+  }
+  .showcase-panel.active {
     opacity: 1 !important;
     transform: none !important;
   }

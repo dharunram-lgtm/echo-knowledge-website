@@ -283,25 +283,58 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 7. Subtle Scroll Reveal (Skipped when prefers-reduced-motion is active)
-  const revealElements = document.querySelectorAll('.reveal');
+  // 7. One-Time Scroll Reveal (Progressive enhancement, reduced-motion safe)
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (revealElements.length > 0) {
-    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
-      revealElements.forEach(el => el.classList.add('visible'));
-    } else {
-      const revealObserver = new IntersectionObserver(
-        (entries, observer) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
+
+  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    const autoRevealTargets = [
+      '.showcase-viewport',
+      '.feature-mini-card',
+      '.article-toc',
+      '.article-body > .callout',
+      '.article-body > .data-table-wrap',
+      '.article-body > .code-snippet',
+      '.page-cta',
+      '.changelog-item',
+      '.footer-top',
+      '.footer-bottom'
+    ].join(', ');
+
+    document.querySelectorAll(autoRevealTargets).forEach(el => {
+      el.classList.add('reveal');
+    });
+
+    const revealElements = document.querySelectorAll('.reveal');
+    if (revealElements.length > 0) {
+      const staggerMs = parseFloat(getComputedStyle(root).getPropertyValue('--reveal-stagger')) || 70;
+      root.classList.add('motion-ready');
+
+      try {
+        const revealObserver = new IntersectionObserver(
+          (entries, observer) => {
+            const entering = entries
+              .filter(entry => entry.isIntersecting)
+              .sort((a, b) =>
+                a.boundingClientRect.top - b.boundingClientRect.top ||
+                a.boundingClientRect.left - b.boundingClientRect.left
+              );
+
+            entering.forEach((entry, index) => {
+              const delay = Math.min(index, 5) * staggerMs;
+              entry.target.style.setProperty('--reveal-delay', `${delay}ms`);
               entry.target.classList.add('visible');
               observer.unobserve(entry.target);
-            }
-          });
-        },
-        { rootMargin: '0px 0px -40px 0px', threshold: 0.05 }
-      );
-      revealElements.forEach(el => revealObserver.observe(el));
+            });
+          },
+          { rootMargin: '0px 0px -40px 0px', threshold: 0.05 }
+        );
+        revealElements.forEach(el => revealObserver.observe(el));
+      } catch (_) {
+        root.classList.remove('motion-ready');
+        revealElements.forEach(el => el.classList.add('visible'));
+      }
     }
+  } else {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
   }
 });
