@@ -3,32 +3,47 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy &amp; Security — ECHO Knowledge for Windows</title>
+  <title>Privacy &amp; Security (v1.3.0) — ECHO Knowledge for Windows</title>
 
-  <meta name="description" content="See how ECHO Knowledge keeps documents local on Windows: SQLite storage, DPAPI-protected API keys, no telemetry, and direct HTTPS calls to Gemini or Groq.">
+  <meta name="description" content="See how ECHO Knowledge v1.3.0 handles data on Windows: local SQLite storage, DPAPI-protected API keys and Web Clipper pairing tokens, local 127.0.0.1 loopback bridge, zero telemetry, and direct HTTPS calls to Gemini or Groq.">
   <meta name="author" content="ECHO Knowledge Contributors">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#181819">
+  <meta name="theme-color" content="#070709">
   <link rel="canonical" href="https://dharunram-lgtm.github.io/echo-knowledge-website/privacy/">
+
+  <!-- Prevent theme flash before first paint -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('echo-theme');
+        var theme = (saved === 'light' || saved === 'dark')
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#070709' : '#FFFFFF');
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ECHO Knowledge">
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://dharunram-lgtm.github.io/echo-knowledge-website/privacy/">
-  <meta property="og:title" content="Privacy &amp; Security — ECHO Knowledge for Windows">
-  <meta property="og:description" content="A transparent guide to ECHO Knowledge data handling: local SQLite storage, Windows Credential Manager, no telemetry, and direct-to-provider AI requests.">
+  <meta property="og:title" content="Privacy &amp; Security (v1.3.0) — ECHO Knowledge for Windows">
+  <meta property="og:description" content="A transparent guide to ECHO Knowledge v1.3.0 data handling: local SQLite storage, Windows Credential Manager (DPAPI), loopback Web Clipper bridge, zero telemetry, and direct-to-provider AI requests.">
   <meta property="og:image" content="https://dharunram-lgtm.github.io/echo-knowledge-website/assets/images/dashboard.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1920">
-  <meta property="og:image:height" content="1050">
+  <meta property="og:image:height" content="1020">
   <meta property="og:image:alt" content="ECHO Knowledge dashboard showing document statistics and local storage status">
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://dharunram-lgtm.github.io/echo-knowledge-website/privacy/">
-  <meta name="twitter:title" content="Privacy &amp; Security — ECHO Knowledge for Windows">
-  <meta name="twitter:description" content="How ECHO Knowledge stores documents locally, protects API keys with Windows DPAPI, and sends AI requests directly to Gemini or Groq.">
+  <meta name="twitter:title" content="Privacy &amp; Security (v1.3.0) — ECHO Knowledge for Windows">
+  <meta name="twitter:description" content="How ECHO Knowledge v1.3.0 stores documents locally, protects API keys and Web Clipper tokens with Windows DPAPI, and sends AI requests directly to Gemini or Groq.">
   <meta name="twitter:image" content="https://dharunram-lgtm.github.io/echo-knowledge-website/assets/images/dashboard.png">
   <meta name="twitter:image:alt" content="ECHO Knowledge dashboard showing document statistics and local storage status">
 
@@ -61,10 +76,10 @@
         "@type": "WebPage",
         "@id": "https://dharunram-lgtm.github.io/echo-knowledge-website/privacy/#webpage",
         "url": "https://dharunram-lgtm.github.io/echo-knowledge-website/privacy/",
-        "name": "Privacy & Security — ECHO Knowledge for Windows",
-        "description": "A transparent guide to ECHO Knowledge data handling: local SQLite storage, Windows Credential Manager, no telemetry, and direct-to-provider AI requests.",
+        "name": "Privacy & Security (v1.3.0) — ECHO Knowledge for Windows",
+        "description": "A transparent guide to ECHO Knowledge v1.3.0 data handling: local SQLite storage, Windows Credential Manager, loopback Web Clipper bridge, zero telemetry, and direct-to-provider AI requests.",
         "inLanguage": "en",
-        "dateModified": "2026-11-13",
+        "dateModified": "2026-11-29",
         "isPartOf": {
           "@id": "https://dharunram-lgtm.github.io/echo-knowledge-website/#website"
         }
@@ -95,55 +110,70 @@
 
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <header class="site-nav" role="banner">
-    <div class="container nav-container">
-      <a href="../" class="brand-link" aria-label="ECHO Knowledge home">
-        <img src="../assets/images/logo.svg" alt="ECHO Knowledge" class="brand-logo" width="28" height="28">
-        <span class="brand-text">ECHO <span class="brand-badge">v1.2.0</span></span>
-      </a>
-
-      <nav aria-label="Primary Navigation">
-        <ul class="nav-links">
-          <li><a href="../#product" class="nav-link">Product</a></li>
-          <li><a href="../#features" class="nav-link">Features</a></li>
-          <li><a href="../#showcase" class="nav-link">Screenshots</a></li>
-          <li><a href="../#workflow" class="nav-link">How It Works</a></li>
-          <li><a href="./" class="nav-link" aria-current="page">Privacy</a></li>
-          <li><a href="../#faq" class="nav-link">FAQ</a></li>
-        </ul>
-      </nav>
-
-      <div class="nav-actions">
-        <a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer" class="nav-github-link" aria-label="ECHO Knowledge on GitHub">
-          <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="currentColor" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
-          </svg>
-          <span>GitHub</span>
+  <div class="site-nav-wrapper">
+    <header class="site-nav" role="banner">
+      <div class="nav-container">
+        <a href="../" class="brand-link" aria-label="ECHO Knowledge home">
+          <img src="../assets/images/logo.svg" alt="ECHO Knowledge" class="brand-logo" width="28" height="28">
+          <span class="brand-text">ECHO <span class="brand-badge">v1.3.0</span></span>
         </a>
-        <a href="../#download" class="btn btn-primary btn-sm">Download for Windows</a>
-        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-    </div>
 
-    <div class="mobile-menu" id="mobileMenu">
-      <a href="../#product">Product</a>
-      <a href="../#features">Features</a>
-      <a href="../#showcase">Screenshots</a>
-      <a href="../#workflow">How It Works</a>
-      <a href="./">Privacy</a>
-      <a href="../#faq">FAQ</a>
-      <div class="mobile-actions">
-        <a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Explore on GitHub</a>
-        <a href="../#download" class="btn btn-primary">Download for Windows</a>
+        <nav aria-label="Primary Navigation">
+          <ul class="nav-links">
+            <li><a href="../#features" class="nav-link">Features</a></li>
+            <li><a href="../features/web-clipper/" class="nav-link">Web Clipper</a></li>
+            <li><a href="../#workflow" class="nav-link">Workflow</a></li>
+            <li><a href="./" class="nav-link" aria-current="page">Privacy</a></li>
+            <li><a href="../documentation/" class="nav-link">Docs</a></li>
+            <li><a href="../changelog/" class="nav-link">Changelog</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer" class="nav-github-link" aria-label="ECHO Knowledge on GitHub">
+            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" stroke="none" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+            </svg>
+            <span>GitHub</span>
+          </a>
+
+          <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme" title="Switch theme">
+            <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <a href="../#download" class="btn btn-primary btn-sm">Download v1.3.0</a>
+
+          <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="3" y1="7" x2="21" y2="7"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="17" x2="21" y2="17"></line>
+            </svg>
+          </button>
+        </div>
       </div>
-    </div>
-  </header>
+
+      <div class="mobile-menu" id="mobileMenu">
+        <a href="../#product">Product</a>
+        <a href="../#features">Features</a>
+        <a href="../#showcase">Screenshots</a>
+        <a href="../#workflow">How It Works</a>
+        <a href="./">Privacy</a>
+        <a href="../documentation/">Documentation</a>
+        <a href="../#faq">FAQ</a>
+        <div class="mobile-actions">
+          <a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Explore on GitHub</a>
+          <a href="../#download" class="btn btn-primary">Download v1.3.0 for Windows</a>
+        </div>
+      </div>
+    </header>
+  </div>
 
   <main id="main-content" class="page-main" tabindex="-1">
 
@@ -155,14 +185,14 @@
       </nav>
 
       <div class="page-hero">
-        <span class="section-label">Privacy &amp; Security</span>
+        <span class="section-label">Privacy &amp; Security · v1.3.0</span>
         <h1 class="page-title">Privacy and security, by design.</h1>
         <p class="page-lede">
-          ECHO Knowledge is a local-first Windows desktop application. Your document library, SQLite database, stored embedding vectors, and chat history stay on your PC. Generating those vectors is not a local step: when a document is indexed, its text chunks are sent to the Google Gemini API, and the vectors Gemini returns are then stored on your device. This page explains exactly what is stored locally, what is sent to a provider, and how API keys are protected.
+          ECHO Knowledge is a local-first Windows desktop application. Your document library, clipped articles, SQLite database, stored embedding vectors, and chat history stay on your PC. When you use AI features, relevant text chunks are sent directly over HTTPS to Google Gemini or Groq using your own key. This page explains exactly what stays local, how the Web Clipper communicates, and how credentials are isolated.
         </p>
         <div class="page-meta">
-          <span>Applies to ECHO Knowledge v1.2.0</span>
-          <span>Last reviewed: November 13, 2026</span>
+          <span>Applies to ECHO Knowledge v1.3.0</span>
+          <span>Last reviewed: November 29, 2026</span>
         </div>
       </div>
     </div>
@@ -174,51 +204,58 @@
         <p>
           ECHO Knowledge does not operate a developer-hosted cloud backend, does not require an account, and does not include telemetry. The table below summarizes where each type of data lives.
         </p>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th scope="col">Data</th>
-              <th scope="col">Where it lives</th>
-              <th scope="col">Leaves your device?</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Imported documents and extracted text</td>
-              <td>Local Windows user profile and local SQLite database</td>
-              <td>No, unless you use an AI feature</td>
-            </tr>
-            <tr>
-              <td>Embedding source text (document chunks)</td>
-              <td>Sent to the Google Gemini API when vectors are generated</td>
-              <td>Yes, when documents are embedded</td>
-            </tr>
-            <tr>
-              <td>Returned embedding vectors, collections, graph layout, chat history</td>
-              <td>Local SQLite database</td>
-              <td>No</td>
-            </tr>
-            <tr>
-              <td>Gemini and Groq API keys</td>
-              <td>Windows Credential Manager, protected with DPAPI</td>
-              <td>No</td>
-            </tr>
-            <tr>
-              <td>AI prompts and retrieved text chunks</td>
-              <td>Sent directly to your chosen provider over HTTPS</td>
-              <td>Yes, when AI features are used</td>
-            </tr>
-            <tr>
-              <td>Telemetry, analytics, or usage tracking</td>
-              <td>Not collected</td>
-              <td>No</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="data-table-wrap glass-surface">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Data</th>
+                <th scope="col">Where it lives</th>
+                <th scope="col">Leaves your device?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Imported documents, web clips, and extracted text</td>
+                <td>Local Windows user profile and local SQLite database</td>
+                <td>No, unless you use an AI feature</td>
+              </tr>
+              <tr>
+                <td>Web Clipper HTTP payloads</td>
+                <td>Local loopback bridge (<code>127.0.0.1:23119</code>) between browser and desktop app</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td>Embedding source text (document chunks)</td>
+                <td>Sent to the Google Gemini API when vectors are generated</td>
+                <td>Yes, when documents are embedded</td>
+              </tr>
+              <tr>
+                <td>Returned embedding vectors, collections, graph layout, chat history</td>
+                <td>Local SQLite database</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td>Gemini/Groq API keys &amp; Web Clipper pairing tokens</td>
+                <td>Windows Credential Manager, protected with DPAPI</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td>AI prompts and retrieved text chunks</td>
+                <td>Sent directly to your chosen provider over HTTPS</td>
+                <td>Yes, when AI features are used</td>
+              </tr>
+              <tr>
+                <td>Telemetry, analytics, or usage tracking</td>
+                <td>Not collected</td>
+                <td>No</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <h2 id="local-storage">Local-first document storage</h2>
         <p>
-          Documents, extracted text, chunk embeddings, collections, graph coordinates, and chat sessions are stored in your Windows user profile under:
+          Documents, web clips, extracted text, chunk embeddings, collections, graph coordinates, and chat sessions are stored in your Windows user profile under:
         </p>
         <pre class="code-snippet">%APPDATA%\com.echo.desktop\ECHO\
 ├── database\echo.db       (SQLite with WAL mode)
@@ -227,36 +264,46 @@
           Imported files are copied into the managed vault, while extracted text and metadata are written to SQLite using Write-Ahead Logging (WAL) for transactional integrity. ECHO Knowledge does not synchronize, mirror, or upload this directory to a developer-owned service. Multi-device cloud sync is not supported.
         </p>
 
-        <h2 id="data-leaves">What leaves your device, and when</h2>
+        <h2 id="web-clipper-privacy">Web Clipper loopback communication</h2>
         <p>
-          Local document management, previews, collection organization, and keyword search do not require a network connection. Network access is used only when you configure and use AI features.
+          The bundled Chromium Manifest V3 Web Clipper communicates exclusively with your local ECHO Knowledge desktop instance:
         </p>
         <ul>
-          <li><strong>Embedding generation:</strong> Extracted document text is split into chunks, and those source chunks are transmitted to the Google Gemini API (by default <code>gemini-embedding-001</code>). Gemini computes and returns the vectors; ECHO Knowledge does not generate embeddings on your device. The returned vectors, along with the dimension count reported for each vector, are stored locally in SQLite.</li>
-          <li><strong>Ask ECHO answers:</strong> Retrieved passages and your question are assembled into a prompt and sent to your configured Gemini or Groq endpoint.</li>
+          <li><strong>Loopback only:</strong> Requests are sent strictly to <code>127.0.0.1:23119</code> on your local machine — never to a developer-operated server or external cloud endpoint.</li>
+          <li><strong>Extension authorization &amp; pairing tokens:</strong> ECHO verifies authorized browser extension IDs and requires a pairing token stored in Windows Credential Manager (DPAPI).</li>
+          <li><strong>Local storage by default:</strong> Clipped pages are saved into your local SQLite library. They are only transmitted externally if you later index them for embeddings or query them with Ask ECHO.</li>
+        </ul>
+
+        <h2 id="data-leaves">What leaves your device, and when</h2>
+        <p>
+          Local document management, Web Clipper saving, previews, collection organization, and keyword search do not require an internet connection to a remote AI server. External network access is used only when you configure and use AI features:
+        </p>
+        <ul>
+          <li><strong>Embedding generation:</strong> Extracted document text is split into chunks and transmitted to the Google Gemini API (<code>generativelanguage.googleapis.com</code>). Gemini computes and returns the vectors; ECHO Knowledge does not generate embeddings locally. Returned vectors are stored locally in SQLite.</li>
+          <li><strong>Ask ECHO answers:</strong> Retrieved passages and your question are assembled into a prompt and sent directly to your configured Gemini or Groq (<code>api.groq.com</code>) endpoint.</li>
           <li><strong>Automated tagging and relationship extraction:</strong> Relevant document text is sent to the configured provider to identify topics and concepts.</li>
         </ul>
         <p>
           Requests travel directly from the desktop application over HTTPS to the provider. They do not pass through a proxy server operated by the ECHO Knowledge project. Data sent to Gemini or Groq is governed by that provider's privacy policy, terms, retention settings, and account quotas.
         </p>
-        <div class="callout">
+        <div class="callout glass-surface">
           <span class="callout-title">Local-first does not mean every AI request is offline.</span>
           <p>
-            The application, database, and retrieval layer are local. Semantic embeddings and generated answers use your API key and the provider you choose. If you need fully offline operation, use local document management and keyword search without configuring an AI provider.
+            The application, database, Web Clipper bridge, and retrieval layer are local. Semantic embeddings and generated answers use your API key and the provider you choose. If you need fully offline operation, use local document management, Web Clipper saving, and keyword search without configuring an AI provider.
           </p>
         </div>
 
-        <h2 id="credentials">API key and credential protection</h2>
+        <h2 id="credentials">DPAPI credential isolation (BYOK)</h2>
         <p>
-          ECHO Knowledge uses a Bring Your Own Key (BYOK) model. API keys are stored in the native Windows Credential Manager under the <code>echo.knowledge.ai</code> service namespace and protected with the Windows Data Protection API (DPAPI).
+          ECHO Knowledge uses a Bring Your Own Key (BYOK) model. API keys and Web Clipper pairing tokens are stored in the native Windows Credential Manager under the <code>echo.knowledge.ai</code> service namespace and protected with the Windows Data Protection API (DPAPI).
         </p>
         <ul>
-          <li>Keys are not written to SQLite tables, JSON configuration files, cookies, or browser <code>localStorage</code>.</li>
+          <li>Keys and pairing tokens are not written to SQLite tables, JSON configuration files, cookies, or browser <code>localStorage</code>.</li>
           <li>The React frontend receives credential status, not the key value itself.</li>
           <li>Outbound provider requests are made by the Rust backend over HTTPS.</li>
         </ul>
         <p>
-          As with any local Windows application, your documents and database are protected by your Windows user account and disk security. ECHO Knowledge does not claim to encrypt the document vault or SQLite database at rest beyond the protections provided by Windows.
+          As with any local Windows application, your documents and SQLite database are protected by your Windows user account and disk security. ECHO Knowledge does not claim that every file in the document vault or SQLite database is separately encrypted at rest beyond Windows protections.
         </p>
 
         <h2 id="offline">What works offline</h2>
@@ -265,15 +312,16 @@
         </p>
         <ul>
           <li>Import and store text-based PDF, Markdown, and TXT files.</li>
+          <li>Save web pages via the local Web Clipper loopback bridge.</li>
           <li>Organize documents into collections and preview extracted text.</li>
-          <li>Search document filenames and extracted text using local SQLite indexes.</li>
+          <li>Search document filenames and extracted text using local SQLite indexes (<code>Ctrl + K</code>).</li>
           <li>Manage your local library and delete documents with an explicit confirmation step.</li>
         </ul>
         <p>
-          Semantic retrieval and embeddings require a Gemini key. Grounded answers and automated tagging use your configured Gemini or Groq provider. All of these features require network access.
+          Semantic retrieval and embeddings require a Gemini key. Grounded Ask ECHO answers and automated tagging use your configured Gemini or Groq provider. All AI features require network access.
         </p>
 
-        <h2 id="telemetry">No telemetry, accounts, or tracking</h2>
+        <h2 id="telemetry">Zero telemetry, accounts, or tracking</h2>
         <p>
           ECHO Knowledge does not require registration, email sign-up, or a cloud account. The application contains no telemetry beacons, analytics SDKs, crash-reporting pings, or third-party tracking scripts. There is no developer-operated database that receives your document library.
         </p>
@@ -282,28 +330,30 @@
         <p>
           ECHO Knowledge stores data in two per-user directories and in Windows Credential Manager. Uninstalling the application and deleting your data are separate actions.
         </p>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th scope="col">Location</th>
-              <th scope="col">What it holds</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>%APPDATA%\com.echo.desktop</code></td>
-              <td>Primary application data, including the SQLite database (<code>ECHO\database\echo.db</code>) and the imported document vault (<code>ECHO\documents\imported\</code>)</td>
-            </tr>
-            <tr>
-              <td><code>%LOCALAPPDATA%\com.echo.desktop</code></td>
-              <td>Per-user local application data created by the desktop runtime</td>
-            </tr>
-            <tr>
-              <td>Windows Credential Manager → <code>echo.knowledge.ai</code></td>
-              <td>Saved Gemini and Groq API keys</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="data-table-wrap glass-surface">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Location</th>
+                <th scope="col">What it holds</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>%APPDATA%\com.echo.desktop</code></td>
+                <td>Primary application data, including the SQLite database (<code>ECHO\database\echo.db</code>) and the imported document vault (<code>ECHO\documents\imported\</code>)</td>
+              </tr>
+              <tr>
+                <td><code>%LOCALAPPDATA%\com.echo.desktop</code></td>
+                <td>Per-user local application data created by the desktop runtime</td>
+              </tr>
+              <tr>
+                <td>Windows Credential Manager → <code>echo.knowledge.ai</code></td>
+                <td>Saved Gemini/Groq API keys and Web Clipper pairing tokens</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <h3>Optional uninstaller checkbox</h3>
         <p>
@@ -332,11 +382,11 @@
 
         <h2 id="boundaries">Security boundaries and limitations</h2>
         <p>
-          ECHO Knowledge uses Tauri 2 capability controls to restrict filesystem, shell, and process access. Only scoped file dialogs, designated application storage paths, and external links opened by the app are permitted. These controls reduce the application's attack surface but do not replace Windows account security, disk encryption, or safe browsing practices.
+          ECHO Knowledge uses Tauri 2 capability controls to restrict filesystem, shell, and process access. Only scoped file dialogs, designated application storage paths, the loopback Web Clipper bridge, and external links opened by the app are permitted. These controls reduce the application's attack surface but do not replace Windows account security, disk encryption, or safe browsing practices.
         </p>
         <ul>
           <li>No multi-device cloud synchronization or developer-hosted backend database.</li>
-          <li>No OCR for scanned or image-only PDFs in the current release.</li>
+          <li>No OCR for scanned or image-only PDFs in v1.3.0.</li>
           <li>No guarantee of provider availability, model behavior, quotas, or pricing.</li>
           <li>No claim that Gemini or Groq requests are processed locally.</li>
         </ul>
@@ -351,24 +401,27 @@
           <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/FAQ.md" target="_blank" rel="noopener noreferrer">Frequently Asked Questions</a></li>
         </ul>
 
-        <div class="page-cta">
-          <h2>Ready to try ECHO Knowledge?</h2>
+        <div class="page-cta glass-elevated">
+          <h2>Ready to try ECHO Knowledge v1.3.0?</h2>
           <p>Download the official Windows build, or read the setup guide before you install.</p>
-          <a href="../#download" class="btn btn-primary">Download for Windows</a>
-          <a href="../documentation/" class="btn btn-secondary">Read the getting started guide</a>
+          <div class="page-cta-actions">
+            <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/download/v1.3.0/ECHO.Knowledge_1.3.0_x64-setup.exe" class="btn btn-primary">Download Installer (v1.3.0)</a>
+            <a href="../documentation/" class="btn btn-secondary">Read the getting started guide</a>
+          </div>
         </div>
 
       </article>
 
-      <aside class="article-toc" aria-label="On this page">
+      <aside class="article-toc glass-surface" aria-label="On this page">
         <h2>On this page</h2>
         <ul>
           <li><a href="#at-a-glance">Privacy at a glance</a></li>
           <li><a href="#local-storage">Local-first storage</a></li>
+          <li><a href="#web-clipper-privacy">Web Clipper bridge</a></li>
           <li><a href="#data-leaves">What leaves your device</a></li>
-          <li><a href="#credentials">API key protection</a></li>
+          <li><a href="#credentials">DPAPI credential isolation</a></li>
           <li><a href="#offline">What works offline</a></li>
-          <li><a href="#telemetry">No telemetry</a></li>
+          <li><a href="#telemetry">Zero telemetry</a></li>
           <li><a href="#deletion">Data retention</a></li>
           <li><a href="#boundaries">Security boundaries</a></li>
           <li><a href="#official-docs">Official documentation</a></li>
@@ -387,42 +440,37 @@
             <span class="brand-text">ECHO Knowledge</span>
           </a>
           <p>
-            Local-first AI knowledge management for Windows 10 and 11. Connect, explore, and query your private document library with local SQLite storage and direct-to-provider AI.
+            Local-first AI knowledge management for Windows 10 and 11. Connect, clip, explore, and query your private library with local SQLite storage and direct-to-provider AI.
           </p>
         </div>
 
         <div>
-          <h3 class="footer-col-title">Navigation</h3>
+          <h3 class="footer-col-title">Product</h3>
           <ul class="footer-col-links">
-            <li><a href="../#product">Product Concept</a></li>
             <li><a href="../#features">Features</a></li>
-            <li><a href="../#showcase">Product Showcase</a></li>
-            <li><a href="../#workflow">How It Works</a></li>
-            <li><a href="../#privacy">Privacy Overview</a></li>
+            <li><a href="../features/knowledge-graph/">Knowledge Graph</a></li>
+            <li><a href="../features/web-clipper/">Web Clipper</a></li>
+            <li><a href="../features/local-knowledge-management/">Local Knowledge</a></li>
             <li><a href="../#download">Download</a></li>
-            <li><a href="../#faq">FAQ</a></li>
           </ul>
         </div>
 
         <div>
-          <h3 class="footer-col-title">Documentation</h3>
+          <h3 class="footer-col-title">Resources</h3>
           <ul class="footer-col-links">
-            <li><a href="../documentation/">Getting Started</a></li>
-            <li><a href="./">Privacy &amp; Data Flow</a></li>
-            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Architecture</a></li>
-            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/FEATURES.md" target="_blank" rel="noopener noreferrer">Features Guide</a></li>
-            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy &amp; Security</a></li>
-            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/DEVELOPMENT.md" target="_blank" rel="noopener noreferrer">Development Guide</a></li>
-            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/FAQ.md" target="_blank" rel="noopener noreferrer">Full FAQ</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h3 class="footer-col-title">Project &amp; Releases</h3>
-          <ul class="footer-col-links">
+            <li><a href="../documentation/">Documentation</a></li>
+            <li><a href="../changelog/">Changelog</a></li>
+            <li><a href="./">Privacy Policy</a></li>
             <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
-            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases" target="_blank" rel="noopener noreferrer">All Releases</a></li>
-            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer">Release Notes v1.2.0</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">Project</h3>
+          <ul class="footer-col-links">
+            <li><a href="../#product">About ECHO Knowledge</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.3.0" target="_blank" rel="noopener noreferrer">Latest Version: v1.3.0</a></li>
+            <li><a href="../documentation/#requirements">Platform: Windows 11 / 10 x64</a></li>
             <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a></li>
           </ul>
         </div>
@@ -433,7 +481,7 @@
           <span>© 2026 ECHO Knowledge Contributors. Licensed under the <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">MIT License</a>.</span>
         </div>
         <div>
-          <span>Windows 11 Fluent Design · Built with Tauri 2, Rust &amp; React</span>
+          <span>Windows 11 Fluent Glass · Built with Tauri 2, Rust &amp; React</span>
         </div>
       </div>
     </div>

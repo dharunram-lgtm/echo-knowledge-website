@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Changelog &amp; Release History — ECHO Knowledge for Windows</title>
+
+  <meta name="description" content="Release history and changelog for ECHO Knowledge on Windows: v1.3.0 (Fluent Glass UI, Normal &amp; Developer modes, Web Clipper), v1.2.1, and v1.2.0.">
+  <meta name="author" content="ECHO Knowledge Contributors">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#070709">
+  <link rel="canonical" href="https://dharunram-lgtm.github.io/echo-knowledge-website/changelog/">
+
+  <!-- Prevent theme flash before first paint -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('echo-theme');
+        var theme = (saved === 'light' || saved === 'dark')
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#070709' : '#FFFFFF');
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ECHO Knowledge">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://dharunram-lgtm.github.io/echo-knowledge-website/changelog/">
+  <meta property="og:title" content="Changelog &amp; Release History — ECHO Knowledge for Windows">
+  <meta property="og:description" content="Official release notes and version history for ECHO Knowledge, including v1.3.0 (November 29, 2026) and historical releases.">
+  <meta property="og:image" content="https://dharunram-lgtm.github.io/echo-knowledge-website/assets/images/dashboard.png">
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://dharunram-lgtm.github.io/echo-knowledge-website/changelog/">
+  <meta name="twitter:title" content="Changelog &amp; Release History — ECHO Knowledge for Windows">
+  <meta name="twitter:description" content="Official release notes and version history for ECHO Knowledge on Windows.">
+  <meta name="twitter:image" content="https://dharunram-lgtm.github.io/echo-knowledge-website/assets/images/dashboard.png">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/x-icon" href="../assets/images/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="512x512" href="../assets/images/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/images/favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo.svg">
+
+  <!-- Font loading -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://dharunram-lgtm.github.io/echo-knowledge-website/changelog/#webpage",
+        "url": "https://dharunram-lgtm.github.io/echo-knowledge-website/changelog/",
+        "name": "Changelog & Release History — ECHO Knowledge for Windows",
+        "description": "Release history and changelog for ECHO Knowledge on Windows, including v1.3.0, v1.2.1, and v1.2.0.",
+        "inLanguage": "en",
+        "dateModified": "2026-11-29"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://dharunram-lgtm.github.io/echo-knowledge-website/" },
+          { "@type": "ListItem", "position": 2, "name": "Changelog", "item": "https://dharunram-lgtm.github.io/echo-knowledge-website/changelog/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="site-nav-wrapper">
+    <header class="site-nav" role="banner">
+      <div class="nav-container">
+        <a href="../" class="brand-link" aria-label="ECHO Knowledge home">
+          <img src="../assets/images/logo.svg" alt="ECHO Knowledge" class="brand-logo" width="28" height="28">
+          <span class="brand-text">ECHO <span class="brand-badge">v1.3.0</span></span>
+        </a>
+
+        <nav aria-label="Primary Navigation">
+          <ul class="nav-links">
+            <li><a href="../#features" class="nav-link">Features</a></li>
+            <li><a href="../features/web-clipper/" class="nav-link">Web Clipper</a></li>
+            <li><a href="../#workflow" class="nav-link">Workflow</a></li>
+            <li><a href="../privacy/" class="nav-link">Privacy</a></li>
+            <li><a href="../documentation/" class="nav-link">Docs</a></li>
+            <li><a href="./" class="nav-link" aria-current="page">Changelog</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer" class="nav-github-link" aria-label="ECHO Knowledge on GitHub">
+            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" stroke="none" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+            </svg>
+            <span>GitHub</span>
+          </a>
+
+          <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme" title="Switch theme">
+            <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <a href="../#download" class="btn btn-primary btn-sm">Download for Windows</a>
+
+          <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="3" y1="7" x2="21" y2="7"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="17" x2="21" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="mobile-menu" id="mobileMenu">
+        <a href="../#features">Features</a>
+        <a href="../features/web-clipper/">Web Clipper</a>
+        <a href="../#workflow">Workflow</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../documentation/">Documentation</a>
+        <a href="./">Changelog</a>
+        <div class="mobile-actions">
+          <a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">View on GitHub</a>
+          <a href="../#download" class="btn btn-primary">Download for Windows</a>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <main id="main-content" class="page-main" tabindex="-1">
+
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../">Home</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Changelog</span>
+      </nav>
+
+      <div class="page-hero">
+        <span class="section-label">Release History</span>
+        <h1 class="page-title">ECHO Knowledge Changelog</h1>
+        <p class="page-lede">
+          Public release history for ECHO Knowledge on Windows x64, ordered from the latest release to historical versions.
+        </p>
+        <div class="page-meta">
+          <span>Latest: v1.3.0 (November 29, 2026)</span>
+          <span><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases" target="_blank" rel="noopener noreferrer" style="color: var(--brand-blue); text-decoration: underline;">All GitHub Releases →</a></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="container article-layout">
+      <article class="article-body">
+
+        <!-- Release v1.3.0 (Latest) -->
+        <section id="v1-3-0" class="changelog-item glass-elevated" style="margin-bottom: 2rem;">
+          <div class="changelog-header">
+            <span class="changelog-version">
+              <span>v1.3.0 — UI Improvements &amp; Fluent Design</span>
+              <span class="brand-badge">Latest Release</span>
+            </span>
+            <span class="changelog-date">November 29, 2026 · Commit 71de783</span>
+          </div>
+          <p>
+            Introduces a Windows 11 Mica-inspired Fluent Glass interface, Normal and Developer workspace modes, Light/Dark/System themes, Knowledge Graph floating cluster filtering, and the bundled Chromium Web Clipper.
+          </p>
+          <ul>
+            <li><strong>Windows 11 Fluent Glass UI:</strong> Translucent Mica-inspired shell surfaces (<code>AppShell</code>, <code>Sidebar</code>, <code>TitleBar</code>, <code>StatusBar</code>, <code>GlobalSearch</code>), frosted-glass flyouts, and <code>.fluent-glass-modal</code> dialogs.</li>
+            <li><strong>Light, Dark &amp; System Themes:</strong> Native theme options in Settings with <code>prefers-reduced-motion</code> and <code>prefers-reduced-transparency</code> accessibility support.</li>
+            <li><strong>Normal Mode &amp; Developer Mode:</strong> Streamlined default interface for everyday work, plus an optional Developer Mode toggle (<code>echo_developer_mode</code>) revealing indexing pipelines, model selectors, RAG chunk/similarity metadata, port diagnostics, and system audit logs.</li>
+            <li><strong>Knowledge Graph &amp; Floating Clusters:</strong> Theme-aware canvas, human-readable edge labels in Normal Mode, floating vertical <strong>Clusters</strong> filter, and upgraded Fluent Glass modals for exploration, evolution, insights, and hidden connections.</li>
+            <li><strong>Local Knowledge Library &amp; Collections:</strong> Collapsible topic/concept filters in My Knowledge, polished Collections glass sidebar, and Developer Mode metadata/file-type filters.</li>
+            <li><strong>Ask ECHO (Gemini &amp; Groq):</strong> Frosted conversation sidebar, grounded Q&amp;A with source citations, and BYOK credential isolation.</li>
+            <li><strong>Bundled Chromium Web Clipper:</strong> Manifest V3 extension (<code>extensions/web-clipper/</code>) for Chrome, Edge, and Brave over a secured <code>127.0.0.1:23119</code> loopback bridge with Windows Credential Manager pairing tokens.</li>
+            <li><strong>DPAPI Credential Isolation:</strong> API keys and Web Clipper pairing tokens stored in Windows Credential Manager via DPAPI.</li>
+            <li><strong>Windows Autostart &amp; System Tray:</strong> Optional login startup (<code>--autostart</code>) with system tray minimize/restore support.</li>
+          </ul>
+          <p style="margin-bottom: 0;">
+            <strong>Installer:</strong> <code>ECHO.Knowledge_1.3.0_x64-setup.exe</code> (4,247,232 bytes) ·
+            <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/download/v1.3.0/ECHO.Knowledge_1.3.0_x64-setup.exe">Download Installer</a> ·
+            <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.3.0" target="_blank" rel="noopener noreferrer">GitHub Release v1.3.0 →</a>
+          </p>
+        </section>
+
+        <!-- Release v1.2.1 (Historical) -->
+        <section id="v1-2-1" class="changelog-item glass-surface" style="margin-bottom: 1.5rem;">
+          <div class="changelog-header">
+            <span class="changelog-version">
+              <span>v1.2.1 — Knowledge Graph Cleanup &amp; Transactional Deletion</span>
+              <span class="brand-badge">Historical</span>
+            </span>
+            <span class="changelog-date">November 13, 2026</span>
+          </div>
+          <p>
+            Maintenance release focused on transactional SQLite deletion and Knowledge Graph consistency.
+          </p>
+          <ul>
+            <li><strong>Knowledge Graph Orphan Cleanup:</strong> Fixed orphaned concept nodes and dangling edges remaining after permanent document deletion.</li>
+            <li><strong>Transactional Document Deletion:</strong> Executed metadata, chunk, embedding, tag, and exclusive concept deletion inside a single atomic SQLite transaction.</li>
+            <li><strong>Shared &amp; User-Defined Concept Preservation:</strong> Preserved concepts referenced by multiple documents as well as manually created concepts.</li>
+            <li><strong>Real-Time Graph Refresh &amp; Migration v10:</strong> Emits graph/tagging change events on deletion and sweeps legacy orphaned nodes automatically.</li>
+          </ul>
+          <p style="margin-bottom: 0;">
+            <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.2.1" target="_blank" rel="noopener noreferrer">GitHub Release v1.2.1 →</a>
+          </p>
+        </section>
+
+        <!-- Release v1.2.0 (Historical) -->
+        <section id="v1-2-0" class="changelog-item glass-surface">
+          <div class="changelog-header">
+            <span class="changelog-version">
+              <span>v1.2.0 — Document Deletion Safety &amp; Documentation</span>
+              <span class="brand-badge">Historical</span>
+            </span>
+            <span class="changelog-date">November 12, 2026</span>
+          </div>
+          <p>
+            Introduced accessible Fluent confirmation modals for document deletion and comprehensive project documentation.
+          </p>
+          <ul>
+            <li><strong>Unified Fluent Confirmation Modal:</strong> Replaced native <code>window.confirm()</code> with <code>DeleteConfirmModal</code> featuring explicit destructive warnings, Escape/Cancel guards, focus trapping, and double-submit protection.</li>
+            <li><strong>Consistent Collection &amp; Library Safety:</strong> Separated collection membership removal from permanent document deletion.</li>
+            <li><strong>Documentation &amp; Guides:</strong> Added feature, privacy, architecture, and FAQ documentation.</li>
+          </ul>
+          <p style="margin-bottom: 0;">
+            <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer">GitHub Release v1.2.0 →</a>
+          </p>
+        </section>
+
+        <div class="page-cta glass-elevated">
+          <h2>Install the latest version (v1.3.0)</h2>
+          <p>Download the official Windows x64 installer or review the setup documentation.</p>
+          <div class="page-cta-actions">
+            <a href="../#download" class="btn btn-primary">Download for Windows</a>
+            <a href="../documentation/" class="btn btn-secondary">Read Documentation</a>
+          </div>
+        </div>
+
+      </article>
+
+      <aside class="article-toc glass-surface" aria-label="Releases">
+        <h2>Releases</h2>
+        <ul>
+          <li><a href="#v1-3-0">v1.3.0 (Latest)</a></li>
+          <li><a href="#v1-2-1">v1.2.1 (Historical)</a></li>
+          <li><a href="#v1-2-0">v1.2.0 (Historical)</a></li>
+        </ul>
+      </aside>
+    </div>
+
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="../" class="brand-link" aria-label="ECHO Knowledge home">
+            <img src="../assets/images/logo.svg" alt="ECHO Knowledge" class="brand-logo" width="24" height="24">
+            <span class="brand-text">ECHO Knowledge</span>
+          </a>
+          <p>
+            Local-first AI knowledge workspace for Windows 10 and 11 (x64). Organize documents, clip web articles, explore a Knowledge Graph, and ask questions with Gemini or Groq.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">Product</h3>
+          <ul class="footer-col-links">
+            <li><a href="../#features">Features</a></li>
+            <li><a href="../features/knowledge-graph/">Knowledge Graph</a></li>
+            <li><a href="../features/web-clipper/">Web Clipper</a></li>
+            <li><a href="../features/local-knowledge-management/">Local Knowledge</a></li>
+            <li><a href="../#download">Download</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">Resources</h3>
+          <ul class="footer-col-links">
+            <li><a href="../documentation/">Documentation</a></li>
+            <li><a href="./">Changelog</a></li>
+            <li><a href="../privacy/">Privacy Policy</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">Project</h3>
+          <ul class="footer-col-links">
+            <li><a href="../#product">About ECHO Knowledge</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.3.0" target="_blank" rel="noopener noreferrer">Latest Version: v1.3.0</a></li>
+            <li><a href="../documentation/#requirements">Platform: Windows 11 / 10 x64</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          <span>© 2026 ECHO Knowledge Contributors. Licensed under the <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">MIT License</a>.</span>
+        </div>
+        <div>
+          <span>ECHO Knowledge v1.3.0 · Windows 11 Fluent Glass · Tauri 2, Rust &amp; React</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../script.js"></script>
+</body>
+</html>

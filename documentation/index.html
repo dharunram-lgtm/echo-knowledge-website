@@ -1,35 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Getting Started — ECHO Knowledge Documentation for Windows</title>
+  <title>Getting Started (v1.3.0) — ECHO Knowledge Documentation for Windows</title>
 
-  <meta name="description" content="Install ECHO Knowledge on Windows 10 or 11, import PDF, Markdown, and TXT files, configure Gemini or Groq, and fix common setup issues.">
+  <meta name="description"
+    content="Install ECHO Knowledge v1.3.0 on Windows 10 or 11, configure Light/Dark/System themes, Normal and Developer modes, import documents, set up the bundled Chromium Web Clipper, and configure Gemini or Groq.">
   <meta name="author" content="ECHO Knowledge Contributors">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#181819">
+  <meta name="theme-color" content="#070709">
   <link rel="canonical" href="https://dharunram-lgtm.github.io/echo-knowledge-website/documentation/">
+
+  <!-- Prevent theme flash before first paint -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('echo-theme');
+        var theme = (saved === 'light' || saved === 'dark')
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#070709' : '#FFFFFF');
+      } catch (e) { }
+    })();
+  </script>
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ECHO Knowledge">
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://dharunram-lgtm.github.io/echo-knowledge-website/documentation/">
-  <meta property="og:title" content="Getting Started — ECHO Knowledge Documentation for Windows">
-  <meta property="og:description" content="A practical setup guide for ECHO Knowledge: installation, document import, Gemini and Groq API keys, local storage, and troubleshooting.">
-  <meta property="og:image" content="https://dharunram-lgtm.github.io/echo-knowledge-website/assets/images/dashboard.png">
+  <meta property="og:title" content="Getting Started (v1.3.0) — ECHO Knowledge Documentation for Windows">
+  <meta property="og:description"
+    content="Complete v1.3.0 setup guide for ECHO Knowledge: Windows installation, Normal & Developer modes, Web Clipper setup, Gemini & Groq BYOK keys, Knowledge Graph clusters, and troubleshooting.">
+  <meta property="og:image"
+    content="https://dharunram-lgtm.github.io/echo-knowledge-website/assets/images/dashboard.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1920">
-  <meta property="og:image:height" content="1050">
+  <meta property="og:image:height" content="1020">
   <meta property="og:image:alt" content="ECHO Knowledge dashboard showing the document library and AI provider status">
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://dharunram-lgtm.github.io/echo-knowledge-website/documentation/">
-  <meta name="twitter:title" content="Getting Started — ECHO Knowledge Documentation for Windows">
-  <meta name="twitter:description" content="Install ECHO Knowledge on Windows, import documents, configure Gemini or Groq, and troubleshoot common setup issues.">
-  <meta name="twitter:image" content="https://dharunram-lgtm.github.io/echo-knowledge-website/assets/images/dashboard.png">
+  <meta name="twitter:title" content="Getting Started (v1.3.0) — ECHO Knowledge Documentation for Windows">
+  <meta name="twitter:description"
+    content="Install ECHO Knowledge v1.3.0 on Windows, configure Normal/Developer modes, set up the Chromium Web Clipper, and connect Gemini or Groq.">
+  <meta name="twitter:image"
+    content="https://dharunram-lgtm.github.io/echo-knowledge-website/assets/images/dashboard.png">
   <meta name="twitter:image:alt" content="ECHO Knowledge dashboard showing the document library and AI provider status">
 
   <!-- Favicons -->
@@ -41,7 +62,9 @@
   <!-- Font loading: Geist Sans & Geist Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
 
   <!-- Stylesheet -->
   <link rel="stylesheet" href="../styles.css">
@@ -60,12 +83,12 @@
       {
         "@type": "TechArticle",
         "@id": "https://dharunram-lgtm.github.io/echo-knowledge-website/documentation/#article",
-        "headline": "Getting started with ECHO Knowledge",
-        "description": "Install ECHO Knowledge on Windows 10 or 11, import PDF, Markdown, and TXT files, configure Gemini or Groq, and fix common setup issues.",
+        "headline": "Getting started with ECHO Knowledge v1.3.0",
+        "description": "Install ECHO Knowledge v1.3.0 on Windows 10 or 11, configure Normal and Developer modes, import PDF/MD/TXT files, set up the bundled Chromium Web Clipper, and configure Gemini or Groq.",
         "url": "https://dharunram-lgtm.github.io/echo-knowledge-website/documentation/",
         "mainEntityOfPage": "https://dharunram-lgtm.github.io/echo-knowledge-website/documentation/",
         "datePublished": "2026-11-13",
-        "dateModified": "2026-11-13",
+        "dateModified": "2026-11-29",
         "inLanguage": "en",
         "author": {
           "@type": "Person",
@@ -98,59 +121,85 @@
   }
   </script>
 </head>
+
 <body>
 
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <header class="site-nav" role="banner">
-    <div class="container nav-container">
-      <a href="../" class="brand-link" aria-label="ECHO Knowledge home">
-        <img src="../assets/images/logo.svg" alt="ECHO Knowledge" class="brand-logo" width="28" height="28">
-        <span class="brand-text">ECHO <span class="brand-badge">v1.2.0</span></span>
-      </a>
-
-      <nav aria-label="Primary Navigation">
-        <ul class="nav-links">
-          <li><a href="../#product" class="nav-link">Product</a></li>
-          <li><a href="../#features" class="nav-link">Features</a></li>
-          <li><a href="../#showcase" class="nav-link">Screenshots</a></li>
-          <li><a href="../#workflow" class="nav-link">How It Works</a></li>
-          <li><a href="../privacy/" class="nav-link">Privacy</a></li>
-          <li><a href="../#faq" class="nav-link">FAQ</a></li>
-        </ul>
-      </nav>
-
-      <div class="nav-actions">
-        <a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer" class="nav-github-link" aria-label="ECHO Knowledge on GitHub">
-          <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="currentColor" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
-          </svg>
-          <span>GitHub</span>
+  <div class="site-nav-wrapper">
+    <header class="site-nav" role="banner">
+      <div class="nav-container">
+        <a href="../" class="brand-link" aria-label="ECHO Knowledge home">
+          <img src="../assets/images/logo.svg" alt="ECHO Knowledge" class="brand-logo" width="28" height="28">
+          <span class="brand-text">ECHO <span class="brand-badge">v1.3.0</span></span>
         </a>
-        <a href="../#download" class="btn btn-primary btn-sm">Download for Windows</a>
-        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-    </div>
 
-    <div class="mobile-menu" id="mobileMenu">
-      <a href="../#product">Product</a>
-      <a href="../#features">Features</a>
-      <a href="../#showcase">Screenshots</a>
-      <a href="../#workflow">How It Works</a>
-      <a href="../privacy/">Privacy</a>
-      <a href="../#faq">FAQ</a>
-      <div class="mobile-actions">
-        <a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Explore on GitHub</a>
-        <a href="../#download" class="btn btn-primary">Download for Windows</a>
+        <nav aria-label="Primary Navigation">
+          <ul class="nav-links">
+            <li><a href="../#product" class="nav-link">Product</a></li>
+            <li><a href="../#features" class="nav-link">Features</a></li>
+            <li><a href="../#showcase" class="nav-link">Screenshots</a></li>
+            <li><a href="../#workflow" class="nav-link">How It Works</a></li>
+            <li><a href="../privacy/" class="nav-link">Privacy</a></li>
+            <li><a href="./" class="nav-link" aria-current="page">Docs</a></li>
+            <li><a href="../#faq" class="nav-link">FAQ</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer"
+            class="nav-github-link" aria-label="ECHO Knowledge on GitHub">
+            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" stroke="none"
+                d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+            </svg>
+            <span>GitHub</span>
+          </a>
+
+          <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme" title="Switch theme">
+            <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41">
+              </path>
+            </svg>
+            <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <a href="../#download" class="btn btn-primary btn-sm">Download v1.3.0</a>
+
+          <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu"
+            aria-expanded="false" aria-controls="mobileMenu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              aria-hidden="true">
+              <line x1="3" y1="7" x2="21" y2="7"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="17" x2="21" y2="17"></line>
+            </svg>
+          </button>
+        </div>
       </div>
-    </div>
-  </header>
+
+      <div class="mobile-menu" id="mobileMenu">
+        <a href="../#product">Product</a>
+        <a href="../#features">Features</a>
+        <a href="../#showcase">Screenshots</a>
+        <a href="../#workflow">How It Works</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="./">Documentation</a>
+        <a href="../#faq">FAQ</a>
+        <div class="mobile-actions">
+          <a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer"
+            class="btn btn-secondary">Explore on GitHub</a>
+          <a href="../#download" class="btn btn-primary">Download v1.3.0 for Windows</a>
+        </div>
+      </div>
+    </header>
+  </div>
 
   <main id="main-content" class="page-main" tabindex="-1">
 
@@ -162,14 +211,16 @@
       </nav>
 
       <div class="page-hero">
-        <span class="section-label">Documentation</span>
+        <span class="section-label">Documentation · v1.3.0</span>
         <h1 class="page-title">Getting started with ECHO Knowledge.</h1>
         <p class="page-lede">
-          This guide covers installation on Windows, importing your first documents, configuring a Gemini or Groq API key, and troubleshooting common setup issues. ECHO Knowledge is free and open source; AI features use your own provider account.
+          This guide covers installation on Windows, switching between Normal Mode and Developer Mode, configuring
+          Light/Dark/System themes, importing documents, setting up the bundled Chromium Web Clipper, configuring Gemini
+          or Groq, and troubleshooting common issues.
         </p>
         <div class="page-meta">
-          <span>Applies to ECHO Knowledge v1.2.0</span>
-          <span>Last reviewed: November 13, 2026</span>
+          <span>Applies to ECHO Knowledge v1.3.0</span>
+          <span>Released: November 29, 2026</span>
         </div>
       </div>
     </div>
@@ -178,55 +229,92 @@
       <article class="article-body">
 
         <h2 id="requirements">System requirements</h2>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th scope="col">Requirement</th>
-              <th scope="col">Details</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Operating system</td>
-              <td>64-bit Windows 11, or 64-bit Windows 10 Build 19041 or newer</td>
-            </tr>
-            <tr>
-              <td>Desktop runtime</td>
-              <td>Microsoft Edge WebView2. The installer bootstraps it if it is missing.</td>
-            </tr>
-            <tr>
-              <td>Network</td>
-              <td>Required during installation if WebView2 must be downloaded, and for AI provider requests. Local document management and keyword search work offline.</td>
-            </tr>
-            <tr>
-              <td>AI provider (optional)</td>
-              <td>A personal API key from Google AI Studio for embeddings and semantic search, and from Google AI Studio or Groq Console for grounded answers.</td>
-            </tr>
-            <tr>
-              <td>License</td>
-              <td>MIT open source. No account, subscription, or license key is required.</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="data-table-wrap glass-surface">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Requirement</th>
+                <th scope="col">Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Operating system</td>
+                <td>64-bit Windows 11, or 64-bit Windows 10 Build 19041 or newer</td>
+              </tr>
+              <tr>
+                <td>Desktop runtime</td>
+                <td>Microsoft Edge WebView2 (included on Windows 11; bootstrapped automatically by the installer if
+                  missing).</td>
+              </tr>
+              <tr>
+                <td>Web Clipper (optional)</td>
+                <td>Chromium-based browser (Google Chrome, Microsoft Edge, or Brave) with Manifest V3 support.</td>
+              </tr>
+              <tr>
+                <td>Network</td>
+                <td>Required only if WebView2 must be downloaded during install, and for AI provider requests. Local
+                  document management, Web Clipper loopback saving, and keyword search work offline.</td>
+              </tr>
+              <tr>
+                <td>AI provider (optional)</td>
+                <td>A personal API key from Google AI Studio for embeddings and semantic search, and from Google AI
+                  Studio or Groq Console for Ask ECHO answers.</td>
+              </tr>
+              <tr>
+                <td>License</td>
+                <td>MIT open source. No account, subscription, or license key is required.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-        <h2 id="install">Install ECHO Knowledge</h2>
+        <h2 id="install">Install ECHO Knowledge v1.3.0</h2>
         <ol>
-          <li>Open the <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/latest" target="_blank" rel="noopener noreferrer">official GitHub Releases page</a>.</li>
-          <li>Download the latest Windows installer for 64-bit Windows.</li>
-          <li>Run the installer and follow the setup wizard. It installs for the current Windows user and adds a Start Menu shortcut.</li>
-          <li>Launch <strong>ECHO Knowledge</strong> from the Start Menu. The installer also offers an optional desktop shortcut.</li>
-          <li>Optionally open <strong>Settings → AI Provider &amp; Intelligence (BYOK)</strong> to add a Gemini or Groq API key.</li>
+          <li>Download <a
+              href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/download/v1.3.0/ECHO.Knowledge_1.3.0_x64-setup.exe">ECHO.Knowledge_1.3.0_x64-setup.exe</a>
+            (4,247,232 bytes) or visit the <a
+              href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.3.0" target="_blank"
+              rel="noopener noreferrer">official v1.3.0 GitHub Release</a>.</li>
+          <li>Run the NSIS setup wizard. It installs for the current Windows user, upgrades previous installations in
+            place while preserving your local library, and creates Start Menu and optional desktop shortcuts.</li>
+          <li>Launch <strong>ECHO Knowledge</strong> from the Start Menu.</li>
+          <li>Optionally open <strong>Settings → AI Assistant</strong> to configure a Gemini or Groq API key, and enable
+            <strong>Windows Autostart</strong> (<code>--autostart</code>) or system tray minimize if desired.
+          </li>
         </ol>
-        <div class="callout">
-          <span class="callout-title">Verify official downloads</span>
+        <div class="callout glass-surface">
+          <span class="callout-title">Verify official v1.3.0 downloads</span>
           <p>
-            Use the installer and checksum published on the GitHub Releases page. The current v1.2.0 installer is <code>ECHO_Knowledge_Windows11_v1.2.0_x64-setup.exe</code> with SHA-256 <code>B31E90B3C6E82FD4038E0C4784657B014478F8836EEE122BBC8EC3DD8991CAEF</code>.
+            Official installer: <code>ECHO.Knowledge_1.3.0_x64-setup.exe</code> (4,247,232 bytes)<br>
+            SHA-256: <code>9CCDB015C7E907C8330604E356CD4A456FCC041B0F1A3DFAA41EB5162F2571D1</code>
           </p>
         </div>
 
-        <h2 id="import">Import your first documents</h2>
+        <h2 id="modes">Themes, Normal Mode &amp; Developer Mode</h2>
         <p>
-          Use the native Windows file picker to select documents. ECHO Knowledge supports:
+          ECHO Knowledge v1.3.0 introduces a Windows 11 Mica-inspired Fluent Glass UI with two workspace modes and three
+          appearance themes:
+        </p>
+        <ul>
+          <li><strong>Light, Dark, and System themes:</strong> Choose your preferred application theme in
+            <strong>Settings</strong>. <em>System</em> automatically follows your Windows light/dark preference. The
+            interface also respects Windows <code>prefers-reduced-motion</code> and
+            <code>prefers-reduced-transparency</code> accessibility settings.
+          </li>
+          <li><strong>Normal Mode (Default):</strong> Keeps Dashboard, My Knowledge, Ask ECHO, Collections, and
+            Knowledge Graph focused on everyday reading, clipping, and Q&amp;A. Topic/concept filters in My Knowledge
+            are collapsed by default, and Knowledge Graph edges use human-readable labels.</li>
+          <li><strong>Developer Mode:</strong> Toggle <strong>Developer Mode</strong> in <strong>Settings</strong>
+            (stored as <code>echo_developer_mode</code>) to immediately reveal indexing pipeline metrics, retry
+            controls, local storage paths, model selectors, detailed RAG chunk/similarity metadata in Ask ECHO,
+            file-type filters in Collections, port diagnostics, and system audit logs.</li>
+        </ul>
+
+        <h2 id="import">Import documents to your local library</h2>
+        <p>
+          Go to <strong>My Knowledge → Import Documents</strong> and select files via the native Windows picker.
+          Supported formats:
         </p>
         <ul>
           <li><strong>PDF (.pdf):</strong> Text-based PDFs with selectable text streams.</li>
@@ -234,51 +322,81 @@
           <li><strong>Plain text (.txt):</strong> Raw text files.</li>
         </ul>
         <p>
-          Each file is hashed with SHA-256 before it is copied into the managed local vault. Duplicate files are detected and skipped, which prevents redundant storage and indexing. Extracted text and metadata are stored in SQLite.
+          Each file is hashed with SHA-256 before copying into the local vault. Duplicate files are detected and skipped
+          automatically. Extracted text and metadata are stored in SQLite.
         </p>
-        <div class="callout">
+        <div class="callout glass-surface">
           <span class="callout-title">Scanned PDFs are not supported</span>
           <p>
-            ECHO Knowledge v1.2.0 does not include OCR. Image-only or scanned PDFs without a selectable text layer cannot be extracted or indexed. Convert them with an OCR tool first if you need to search their contents.
+            ECHO Knowledge v1.3.0 does not include OCR. Image-only or scanned PDFs without a selectable text layer
+            cannot be extracted or indexed. Run OCR externally before importing if you need to search scanned documents.
           </p>
         </div>
 
-        <h2 id="ai-providers">Configure an AI provider</h2>
+        <h2 id="web-clipper">Set up the bundled Chromium Web Clipper</h2>
         <p>
-          AI features are optional and use a Bring Your Own Key (BYOK) model. You can import, organize, preview, and keyword-search documents without configuring a provider.
+          ECHO Knowledge v1.3.0 bundles a Chromium Manifest V3 Web Clipper extension
+          (<code>extensions/web-clipper/</code>) compatible with Google Chrome, Microsoft Edge, and Brave:
+        </p>
+        <ol>
+          <li>In ECHO Knowledge, open <strong>Settings → Web Clipper Integration → Install / Setup Guide</strong>.</li>
+          <li>Click <strong>Open Extension Folder in Explorer</strong> to open the bundled <code>web-clipper</code>
+            directory.</li>
+          <li>In Chrome, Edge, or Brave, open <code>chrome://extensions</code> (or <code>edge://extensions</code>),
+            enable <strong>Developer mode</strong>, and click <strong>Load unpacked</strong>, selecting the opened
+            folder.</li>
+          <li>Copy the loaded extension's ID and add it to the authorized extension IDs list in ECHO's Web Clipper
+            settings.</li>
+          <li>Copy the pairing token from ECHO (stored securely in Windows Credential Manager) and paste it into the
+            extension popup.</li>
+        </ol>
+        <p>
+          Once paired, clipped web articles are transmitted strictly locally over the <code>127.0.0.1:23119</code>
+          loopback bridge into your local ECHO library.
+        </p>
+
+        <h2 id="ai-providers">Configure Ask ECHO (Gemini &amp; Groq)</h2>
+        <p>
+          AI features are optional and use a Bring Your Own Key (BYOK) model. Local document management, Web Clipper
+          saving, collections, and keyword search (<code>Ctrl + K</code>) work without configuring a provider.
         </p>
 
         <h3>Google Gemini</h3>
         <ol>
-          <li>Create an API key in <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.</li>
-          <li>In ECHO Knowledge, open <strong>Settings → AI Provider &amp; Intelligence (BYOK)</strong>.</li>
-          <li>Select <strong>Google Gemini</strong>, paste the key, and choose <strong>Save to Windows Keyring</strong>.</li>
-          <li>ECHO stores the credential in Windows Credential Manager. Use <strong>Test Connection</strong> to verify that the key works.</li>
+          <li>Create an API key in <a href="https://aistudio.google.com/" target="_blank"
+              rel="noopener noreferrer">Google AI Studio</a>.</li>
+          <li>In ECHO Knowledge, open <strong>Settings → AI Assistant</strong>.</li>
+          <li>Select <strong>Google Gemini</strong>, paste your key, and save it to Windows Credential Manager. Use
+            <strong>Test Connection</strong> to verify connectivity.
+          </li>
         </ol>
         <p>
-          Gemini provides embeddings with <code>gemini-embedding-001</code> by default (also selectable: <code>gemini-embedding-2</code> and <code>gemini-embedding-2-preview</code>) and generation with <code>gemini-3.5-flash</code> by default. The generation models offered in Settings are <code>gemini-3.5-flash</code>, <code>gemini-3.8-flash</code>, <code>gemini-3.1-pro-preview</code>, <code>gemini-flash-latest</code>, and <code>gemini-2.5-flash-lite</code>.
+          Gemini supports both vector embeddings and grounded answer generation.
         </p>
 
         <h3>Groq</h3>
         <ol>
-          <li>Create an API key in the <a href="https://console.groq.com/" target="_blank" rel="noopener noreferrer">Groq Console</a>.</li>
-          <li>In ECHO Knowledge, open <strong>Settings → AI Provider &amp; Intelligence (BYOK)</strong>.</li>
-          <li>Select <strong>Groq</strong>, paste the key, and choose <strong>Save to Windows Keyring</strong>.</li>
+          <li>Create an API key in the <a href="https://console.groq.com/" target="_blank"
+              rel="noopener noreferrer">Groq Console</a>.</li>
+          <li>In ECHO Knowledge, open <strong>Settings → AI Assistant</strong>, select <strong>Groq</strong>, and save
+            your key to Windows Credential Manager.</li>
         </ol>
         <p>
-          Groq provides low-latency generation with <code>openai/gpt-oss-20b</code> by default. Other supported Groq models include <code>llama-3.3-70b-versatile</code>, <code>llama-3.1-8b-instant</code>, <code>mixtral-8x7b-32768</code>, <code>gemma2-9b-it</code>, <code>deepseek-r1-distill-llama-70b</code>, and <code>qwen-2.5-32b</code>, used for synthesis and tagging workflows.
-        </p>
-        <p>
-          API keys are protected with Windows DPAPI and stored in Windows Credential Manager under <code>echo.knowledge.ai</code>. They are not written to SQLite, browser <code>localStorage</code>, or plaintext configuration files. Provider usage, quotas, and any charges are governed by your account with Google or Groq.
+          Groq provides low-latency generation paired with Gemini embeddings. Both API keys and Web Clipper pairing
+          tokens are protected with Windows DPAPI in Windows Credential Manager (<code>echo.knowledge.ai</code>) and are
+          never written to SQLite or browser <code>localStorage</code>.
         </p>
 
-        <h2 id="search">Search, ask questions, and explore connections</h2>
+        <h2 id="graph-collections">Collections &amp; Knowledge Graph</h2>
         <ul>
-          <li><strong>Keyword search:</strong> Searches filenames and extracted text against local SQLite indexes. Works offline and without an API key.</li>
-          <li><strong>Semantic search:</strong> Uses locally stored embedding vectors and cosine similarity to retrieve passages by meaning. Requires a configured Gemini key for embedding generation.</li>
-          <li><strong>Ask ECHO:</strong> Assembles retrieved passages into a prompt for Gemini or Groq and returns an answer with source citations. Requires a provider key and network access.</li>
-          <li><strong>Collections:</strong> Groups documents by project, topic, or research area without duplicating files on disk.</li>
-          <li><strong>Knowledge graph:</strong> Visualizes concepts and relationships across your library. Node positions are persisted locally in SQLite.</li>
+          <li><strong>Collections:</strong> Group documents and clipped articles into persistent custom collections with
+            document counts and quick text previews, without duplicating files on disk.</li>
+          <li><strong>Knowledge Graph:</strong> Built with <code>@xyflow/react</code>, featuring theme-aware canvas
+            rendering, human-readable edge labels in Normal Mode, a floating vertical <strong>Clusters</strong>
+            selection popup, hidden-connection suggestions, knowledge evolution views, and Fluent Glass inspector
+            modals. Node coordinates persist locally in SQLite.</li>
+          <li><strong>Ask ECHO:</strong> Retrieves relevant local chunks via cosine similarity and returns grounded
+            answers with clickable source citations and document previews.</li>
         </ul>
 
         <h2 id="data-locations">Where your data is stored</h2>
@@ -286,83 +404,105 @@
 ├── database\echo.db       (SQLite database with WAL mode)
 └── documents\imported\    (SHA-256 indexed document vault)</pre>
         <p>
-          The document library lives in the <code>%APPDATA%</code> path above. ECHO Knowledge also uses <code>%LOCALAPPDATA%\com.echo.desktop</code> for per-user local application data created by the desktop runtime. API keys are stored separately, in Windows Credential Manager under <code>echo.knowledge.ai</code>, not in the database.
-        </p>
-        <p>
-          ECHO Knowledge does not operate a cloud backend and does not synchronize your library across devices. See the <a href="../privacy/">privacy and data-flow guide</a> for details on what leaves your device when AI features are used and how to remove all three data locations.
+          ECHO Knowledge also uses <code>%LOCALAPPDATA%\com.echo.desktop</code> for per-user desktop runtime data. API
+          keys and Web Clipper pairing tokens are stored separately in Windows Credential Manager under
+          <code>echo.knowledge.ai</code>. See the <a href="../privacy/">privacy and data-flow guide</a> for full
+          details.
         </p>
 
-        <h2 id="troubleshooting">Troubleshooting common issues</h2>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th scope="col">Issue</th>
-              <th scope="col">What to check</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>A PDF imports but has no searchable text</td>
-              <td>It is probably a scanned or image-only PDF. OCR is not included in v1.2.0. Use a text-based PDF or run OCR externally first.</td>
-            </tr>
-            <tr>
-              <td>Semantic search is unavailable</td>
-              <td>Confirm a Gemini API key is saved, the provider is reachable, and the document has been chunked and embedded. Keyword search still works offline.</td>
-            </tr>
-            <tr>
-              <td>AI requests fail or are rate-limited</td>
-              <td>Check the key, your provider account status, model availability, and quotas in Google AI Studio or the Groq Console.</td>
-            </tr>
-            <tr>
-              <td>The app does not start after installation</td>
-              <td>Install or repair Microsoft Edge WebView2, then relaunch. A restart may be required after the WebView2 bootstrapper runs.</td>
-            </tr>
-            <tr>
-              <td>I need to remove all local data</td>
-              <td>Select the optional <strong>Delete app data</strong> checkbox in the uninstaller, which removes both <code>%APPDATA%\com.echo.desktop</code> and <code>%LOCALAPPDATA%\com.echo.desktop</code>. If the checkbox is left unchecked, those two folders are preserved and must be deleted manually. The uninstaller does not remove credentials, so also delete the <code>echo.knowledge.ai</code> entry in Windows Credential Manager.</td>
-            </tr>
-          </tbody>
-        </table>
+        <h2 id="troubleshooting">Troubleshooting &amp; uninstalling</h2>
+        <div class="data-table-wrap glass-surface">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Issue</th>
+                <th scope="col">What to check</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>A PDF imports with no searchable text</td>
+                <td>It is likely a scanned or image-only PDF. OCR is not included in v1.3.0; run OCR externally first.
+                </td>
+              </tr>
+              <tr>
+                <td>Web Clipper cannot connect to ECHO</td>
+                <td>Ensure ECHO Knowledge is running (or minimized to tray), verify the extension ID is authorized in
+                  Settings, and confirm the pairing token matches on <code>127.0.0.1:23119</code>. Enable Developer Mode
+                  to view port diagnostics.</td>
+              </tr>
+              <tr>
+                <td>Semantic search or Ask ECHO is unavailable</td>
+                <td>Confirm a Gemini API key is saved for embeddings (and Gemini or Groq for generation), and that your
+                  machine has network access. Keyword search (<code>Ctrl + K</code>) works offline.</td>
+              </tr>
+              <tr>
+                <td>App does not start after install</td>
+                <td>Install or repair Microsoft Edge WebView2 and relaunch.</td>
+              </tr>
+              <tr>
+                <td>Remove all local data on uninstall</td>
+                <td>Check the optional <strong>Delete app data</strong> box in the uninstaller to remove
+                  <code>%APPDATA%\com.echo.desktop</code> and <code>%LOCALAPPDATA%\com.echo.desktop</code>, then remove
+                  <code>echo.knowledge.ai</code> from Windows Credential Manager.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <h2 id="limitations">Current limitations</h2>
         <ul>
           <li>No OCR for scanned or image-only PDFs.</li>
-          <li>No multi-device cloud synchronization or developer-hosted backend.</li>
+          <li>No multi-device cloud synchronization, automatic cloud backup, or developer-hosted backend.</li>
           <li>Packaged installers target 64-bit Windows only; macOS and Linux builds are not provided.</li>
-          <li>AI feature quality, speed, model choice, and availability depend on your provider account and quotas.</li>
-          <li>Document storage is protected by your Windows account and disk security; the vault is not separately encrypted by ECHO Knowledge.</li>
+          <li>Web Clipper is a Chromium Manifest V3 extension (Chrome, Edge, Brave); Firefox/Safari extensions are not
+            packaged.</li>
+          <li>Document storage relies on your Windows account and disk security; the SQLite database and vault are not
+            separately encrypted by ECHO.</li>
         </ul>
 
-        <h2 id="official-docs">Official documentation</h2>
+        <h2 id="official-docs">Official repository documentation</h2>
         <ul>
-          <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/FEATURES.md" target="_blank" rel="noopener noreferrer">Complete Feature Reference</a></li>
-          <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy &amp; Security Architecture</a></li>
-          <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">System Architecture</a></li>
-          <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/FAQ.md" target="_blank" rel="noopener noreferrer">Frequently Asked Questions</a></li>
-          <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/DEVELOPMENT.md" target="_blank" rel="noopener noreferrer">Development &amp; Build Guide</a></li>
+          <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.3.0" target="_blank"
+              rel="noopener noreferrer">v1.3.0 Release Notes</a></li>
+          <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/FEATURES.md" target="_blank"
+              rel="noopener noreferrer">Complete Feature Reference</a></li>
+          <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/PRIVACY.md" target="_blank"
+              rel="noopener noreferrer">Privacy &amp; Security Architecture</a></li>
+          <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/ARCHITECTURE.md" target="_blank"
+              rel="noopener noreferrer">System Architecture</a></li>
+          <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/FAQ.md" target="_blank"
+              rel="noopener noreferrer">Frequently Asked Questions</a></li>
         </ul>
 
-        <div class="page-cta">
-          <h2>Download ECHO Knowledge for Windows</h2>
-          <p>Get the official v1.2.0 installer, verify the checksum, and start building your local knowledge base.</p>
-          <a href="../#download" class="btn btn-primary">Download for Windows</a>
-          <a href="../privacy/" class="btn btn-secondary">Read the privacy guide</a>
+        <div class="page-cta glass-elevated">
+          <h2>Download ECHO Knowledge v1.3.0 for Windows</h2>
+          <p>Get the official v1.3.0 installer, verify the SHA-256 checksum, and start building your local knowledge
+            base.</p>
+          <div class="page-cta-actions">
+            <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/download/v1.3.0/ECHO.Knowledge_1.3.0_x64-setup.exe"
+              class="btn btn-primary">Download Installer (v1.3.0)</a>
+            <a href="../privacy/" class="btn btn-secondary">Read the privacy guide</a>
+          </div>
         </div>
 
       </article>
 
-      <aside class="article-toc" aria-label="On this page">
+      <aside class="article-toc glass-surface" aria-label="On this page">
         <h2>On this page</h2>
         <ul>
           <li><a href="#requirements">System requirements</a></li>
-          <li><a href="#install">Install ECHO Knowledge</a></li>
+          <li><a href="#install">Install v1.3.0</a></li>
+          <li><a href="#modes">Themes &amp; modes</a></li>
           <li><a href="#import">Import documents</a></li>
-          <li><a href="#ai-providers">Configure AI providers</a></li>
-          <li><a href="#search">Search and explore</a></li>
+          <li><a href="#web-clipper">Chromium Web Clipper</a></li>
+          <li><a href="#ai-providers">Configure Ask ECHO</a></li>
+          <li><a href="#graph-collections">Collections &amp; Graph</a></li>
           <li><a href="#data-locations">Data locations</a></li>
           <li><a href="#troubleshooting">Troubleshooting</a></li>
           <li><a href="#limitations">Current limitations</a></li>
-          <li><a href="#official-docs">Official documentation</a></li>
+          <li><a href="#official-docs">Official docs</a></li>
         </ul>
       </aside>
     </div>
@@ -378,7 +518,8 @@
             <span class="brand-text">ECHO Knowledge</span>
           </a>
           <p>
-            Local-first AI knowledge management for Windows 10 and 11. Connect, explore, and query your private document library with local SQLite storage and direct-to-provider AI.
+            Local-first AI knowledge management for Windows 10 and 11. Connect, clip, explore, and query your private
+            library with local SQLite storage and direct-to-provider AI.
           </p>
         </div>
 
@@ -390,7 +531,7 @@
             <li><a href="../#showcase">Product Showcase</a></li>
             <li><a href="../#workflow">How It Works</a></li>
             <li><a href="../#privacy">Privacy Overview</a></li>
-            <li><a href="../#download">Download</a></li>
+            <li><a href="../#download">Download v1.3.0</a></li>
             <li><a href="../#faq">FAQ</a></li>
           </ul>
         </div>
@@ -400,31 +541,42 @@
           <ul class="footer-col-links">
             <li><a href="./">Getting Started</a></li>
             <li><a href="../privacy/">Privacy &amp; Data Flow</a></li>
-            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Architecture</a></li>
-            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/FEATURES.md" target="_blank" rel="noopener noreferrer">Features Guide</a></li>
-            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy &amp; Security</a></li>
-            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/DEVELOPMENT.md" target="_blank" rel="noopener noreferrer">Development Guide</a></li>
-            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/FAQ.md" target="_blank" rel="noopener noreferrer">Full FAQ</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/ARCHITECTURE.md"
+                target="_blank" rel="noopener noreferrer">Architecture</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/FEATURES.md" target="_blank"
+                rel="noopener noreferrer">Features Guide</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/PRIVACY.md" target="_blank"
+                rel="noopener noreferrer">Privacy &amp; Security</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/DEVELOPMENT.md" target="_blank"
+                rel="noopener noreferrer">Development Guide</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/docs/FAQ.md" target="_blank"
+                rel="noopener noreferrer">Full FAQ</a></li>
           </ul>
         </div>
 
         <div>
           <h3 class="footer-col-title">Project &amp; Releases</h3>
           <ul class="footer-col-links">
-            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
-            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases" target="_blank" rel="noopener noreferrer">All Releases</a></li>
-            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer">Release Notes v1.2.0</a></li>
-            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge" target="_blank"
+                rel="noopener noreferrer">GitHub Repository</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases" target="_blank"
+                rel="noopener noreferrer">All Releases</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.3.0" target="_blank"
+                rel="noopener noreferrer">Release Notes v1.3.0</a></li>
+            <li><a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/LICENSE" target="_blank"
+                rel="noopener noreferrer">MIT License</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
         <div>
-          <span>© 2026 ECHO Knowledge Contributors. Licensed under the <a href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">MIT License</a>.</span>
+          <span>© 2026 ECHO Knowledge Contributors. Licensed under the <a
+              href="https://github.com/dharunram-lgtm/Echo_Knowledge/blob/main/LICENSE" target="_blank"
+              rel="noopener noreferrer" style="text-decoration: underline;">MIT License</a>.</span>
         </div>
         <div>
-          <span>Windows 11 Fluent Design · Built with Tauri 2, Rust &amp; React</span>
+          <span>Windows 11 Fluent Glass · Built with Tauri 2, Rust &amp; React</span>
         </div>
       </div>
     </div>
@@ -432,4 +584,5 @@
 
   <script src="../script.js"></script>
 </body>
+
 </html>

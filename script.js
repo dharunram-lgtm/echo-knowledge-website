@@ -1,32 +1,98 @@
 /**
  * ECHO Knowledge — Official Website Interactive Features
- * Lightweight, accessible, zero-dependency vanilla JavaScript.
+ * Zero-dependency vanilla JavaScript: Theme switcher, navigation, tabs, FAQ,
+ * scroll-spy TOC, clipboard copy, and reduced-motion-safe scroll reveal.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  const THEME_STORAGE_KEY = 'echo-theme';
+  const root = document.documentElement;
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const themeToggleButtons = document.querySelectorAll('[data-theme-toggle]');
+
+  const getPreferredTheme = () => {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch (_) {
+      // Ignore storage restrictions
+    }
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light';
+  };
+
+  const applyTheme = (theme, persist = false) => {
+    const resolved = theme === 'dark' ? 'dark' : 'light';
+    root.setAttribute('data-theme', resolved);
+
+    if (themeMeta) {
+      themeMeta.setAttribute('content', resolved === 'dark' ? '#070709' : '#FFFFFF');
+    }
+
+    themeToggleButtons.forEach(btn => {
+      const nextLabel = resolved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+      btn.setAttribute('aria-label', nextLabel);
+      btn.setAttribute('title', nextLabel);
+      btn.setAttribute('aria-pressed', String(resolved === 'dark'));
+    });
+
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, resolved);
+      } catch (_) {
+        // Ignore storage restrictions
+      }
+    }
+  };
+
+  // Sync UI state with initial theme already applied by head script
+  applyTheme(root.getAttribute('data-theme') || getPreferredTheme(), false);
+
+  themeToggleButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      applyTheme(current === 'dark' ? 'light' : 'dark', true);
+    });
+  });
+
+  // Follow system preference changes if user hasn't explicitly chosen a theme
+  if (window.matchMedia) {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleSystemChange = (e) => {
+      try {
+        if (!localStorage.getItem(THEME_STORAGE_KEY)) {
+          applyTheme(e.matches ? 'dark' : 'light', false);
+        }
+      } catch (_) {
+        applyTheme(e.matches ? 'dark' : 'light', false);
+      }
+    };
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', handleSystemChange);
+    }
+  }
+
   // 1. Mobile Navigation Menu Toggle
   const mobileToggle = document.getElementById('mobileToggle');
   const mobileMenu = document.getElementById('mobileMenu');
 
   if (mobileToggle && mobileMenu) {
+    const closeMobileMenu = () => {
+      mobileMenu.classList.remove('open');
+      mobileToggle.setAttribute('aria-expanded', 'false');
+    };
+
     mobileToggle.addEventListener('click', () => {
       const isExpanded = mobileToggle.getAttribute('aria-expanded') === 'true';
       mobileToggle.setAttribute('aria-expanded', String(!isExpanded));
       mobileMenu.classList.toggle('open');
     });
 
-    // Close menu when clicking navigation links
-    const mobileLinks = mobileMenu.querySelectorAll('a');
-    const closeMobileMenu = () => {
-      mobileMenu.classList.remove('open');
-      mobileToggle.setAttribute('aria-expanded', 'false');
-    };
-
-    mobileLinks.forEach(link => {
+    mobileMenu.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', closeMobileMenu);
     });
 
-    // Close the mobile menu with Escape and return focus to the toggle
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && mobileMenu.classList.contains('open')) {
         closeMobileMenu();
@@ -87,7 +153,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const parentItem = button.closest('.faq-item');
       const isExpanded = button.getAttribute('aria-expanded') === 'true';
 
-      // Optional: close other FAQ items for a clean single-open behavior
       document.querySelectorAll('.faq-item').forEach(item => {
         if (item !== parentItem) {
           item.classList.remove('open');
@@ -96,7 +161,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
 
-      // Toggle current
       button.setAttribute('aria-expanded', String(!isExpanded));
       if (parentItem) {
         parentItem.classList.toggle('open', !isExpanded);
@@ -104,14 +168,38 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 4. Smooth Anchor Scrolling Offset Adjustment for Sticky Nav
-  const NAV_OFFSET = 64 + 16;
+  // 4. Copy Checksum Button
+  document.querySelectorAll('[data-copy-text]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const text = btn.getAttribute('data-copy-text');
+      if (!text) return;
+      const originalLabel = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = 'Copied';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = originalLabel;
+          btn.classList.remove('copied');
+        }, 1800);
+      } catch (_) {
+        // Fallback if clipboard API is unavailable
+        btn.textContent = 'Select manually';
+        setTimeout(() => {
+          btn.textContent = originalLabel;
+        }, 1800);
+      }
+    });
+  });
+
+  // 5. Sticky Nav Offset Smooth Anchor Scrolling
+  const NAV_OFFSET = 64 + 24;
 
   const getHashTarget = (hash) => {
     if (!hash || hash === '#') return null;
     try {
       return document.querySelector(hash);
-    } catch (error) {
+    } catch (_) {
       return null;
     }
   };
@@ -136,8 +224,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       e.preventDefault();
 
-      // Add a history entry only when the fragment actually changes, so
-      // repeated clicks do not stack duplicate back-button steps.
       if (window.history.pushState && window.location.hash !== targetId) {
         window.history.pushState(null, '', targetId);
       }
@@ -148,12 +234,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Keep the visible section in sync with browser Back/Forward navigation.
   window.addEventListener('hashchange', () => {
     if (window.location.hash) {
       scrollToHashTarget(window.location.hash);
     } else {
-      // Returning to the entry without a fragment should restore the top.
       window.scrollTo({
         top: 0,
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
@@ -161,9 +245,63 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Respect deep links on first load, compensating for the sticky nav offset.
   if (window.location.hash) {
     requestAnimationFrame(() => scrollToHashTarget(window.location.hash, 'auto'));
     window.addEventListener('load', () => scrollToHashTarget(window.location.hash, 'auto'));
+  }
+
+  // 6. Active Scroll-Spy for Documentation & Privacy Sidebar TOC
+  const tocLinks = Array.from(document.querySelectorAll('.article-toc a[href^="#"]'));
+  if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+    const tocTargets = tocLinks
+      .map(link => {
+        const id = link.getAttribute('href');
+        const el = getHashTarget(id);
+        return el ? { link, el } : null;
+      })
+      .filter(Boolean);
+
+    const setActiveToc = (activeEl) => {
+      tocTargets.forEach(({ link, el }) => {
+        link.classList.toggle('active', el === activeEl);
+      });
+    };
+
+    if (tocTargets.length > 0) {
+      setActiveToc(tocTargets[0].el);
+      const tocObserver = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.filter(e => e.isIntersecting);
+          if (visible.length > 0) {
+            visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+            setActiveToc(visible[0].target);
+          }
+        },
+        { rootMargin: '-96px 0px -65% 0px', threshold: 0 }
+      );
+      tocTargets.forEach(({ el }) => tocObserver.observe(el));
+    }
+  }
+
+  // 7. Subtle Scroll Reveal (Skipped when prefers-reduced-motion is active)
+  const revealElements = document.querySelectorAll('.reveal');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (revealElements.length > 0) {
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      revealElements.forEach(el => el.classList.add('visible'));
+    } else {
+      const revealObserver = new IntersectionObserver(
+        (entries, observer) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: '0px 0px -40px 0px', threshold: 0.05 }
+      );
+      revealElements.forEach(el => revealObserver.observe(el));
+    }
   }
 });
