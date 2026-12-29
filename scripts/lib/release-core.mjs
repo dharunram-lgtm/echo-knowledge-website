@@ -1120,6 +1120,7 @@ function inlineMarkdownToHtml(text) {
 
 export function parseReleaseNotes(body) {
   const sections = {};
+  const h2Order = [];
   let current = null;
   for (const line of String(body || '').split(/\r?\n/)) {
     const trimmed = line.trim();
@@ -1131,7 +1132,14 @@ export function parseReleaseNotes(body) {
     }
     const h2 = /^##\s+(.+)$/.exec(trimmed);
     if (h2) {
-      current = null;
+      const heading = h2[1].trim();
+      if (/^ECHO(?:\s+Knowledge)?\s+v\d+/i.test(heading)) {
+        current = null;
+      } else {
+        current = heading;
+        sections[current] = [];
+        h2Order.push(current);
+      }
       continue;
     }
     if (current && /^\s*[-*]\s+/.test(line)) {
@@ -1143,8 +1151,14 @@ export function parseReleaseNotes(body) {
     const key = Object.keys(sections).find((k) => k.toLowerCase() === name.toLowerCase());
     return key ? sections[key] : [];
   };
+  let highlights = find('Highlights');
+  if (highlights.length === 0) {
+    const skip = /^(?:windows x64 installer|installer|known limitations|checksum|verification notes|compatibility|downloads|notes)\b/i;
+    const fallbackKey = h2Order.find((k) => !skip.test(k) && sections[k].length > 0);
+    if (fallbackKey) highlights = sections[fallbackKey];
+  }
   return {
-    highlights: find('Highlights'),
+    highlights,
     installer: find('Windows x64 Installer').length ? find('Windows x64 Installer') : find('Installer'),
     limitations: find('Known Limitations').length ? find('Known Limitations') : find('Known limitations'),
   };
