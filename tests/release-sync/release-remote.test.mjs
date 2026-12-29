@@ -21,7 +21,7 @@ import {
   parseReleaseTitle,
   validateReleaseForCandidate,
 } from '../../scripts/lib/release-remote.mjs';
-import { CANDIDATE_V140, TAG_COMMIT_V140, readBaseline } from './helpers.mjs';
+import { CANDIDATE_V140, CANDIDATE_V150, TAG_COMMIT_V140, readBaseline } from './helpers.mjs';
 
 const TAG = 'v1.4.0';
 const VERSION = '1.4.0';
@@ -699,7 +699,7 @@ test('compareManifests reports equal manifests and structured differences', () =
   assert.equal(equal.equal, true);
   assert.deepEqual(equal.differences, []);
 
-  const diff = compareManifests(local, CANDIDATE_V140);
+  const diff = compareManifests(local, CANDIDATE_V150);
   assert.equal(diff.equal, false);
   const paths = diff.differences.map((entry) => entry.path);
   assert.ok(paths.includes('release.tag'));
@@ -708,5 +708,5 @@ test('compareManifests reports equal manifests and structured differences', () =
   assert.ok(paths.includes('installer.sizeBytes'));
   assert.ok(paths.includes('installer.sha256'));
   const tagDiff = diff.differences.find((entry) => entry.path === 'release.tag');
-  assert.deepEqual(tagDiff, { path: 'release.tag', local: 'v1.3.0', remote: 'v1.4.0' });
+  assert.deepEqual(tagDiff, { path: 'release.tag', local: local.release.tag, remote: 'v1.5.0' });
 });

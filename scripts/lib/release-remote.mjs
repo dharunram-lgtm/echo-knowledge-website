@@ -289,8 +289,11 @@ export function parseReleaseTitle(release) {
   }
   const name = release.name.trim();
   const tag = release.tag_name;
-  const escapedTag = String(tag).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const match = new RegExp(`^(?:ECHO(?:\\s+Knowledge)?\\s+)?${escapedTag}\\s+[—–-]\\s+(.+)$`).exec(name);
+  const parsed = parseStableTag(tag);
+  const candidates = [String(tag)];
+  if (parsed && `v${parsed.version}` !== tag) candidates.push(`v${parsed.version}`);
+  const escapedPattern = candidates.map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  const match = new RegExp(`^(?:ECHO(?:\\s+Knowledge)?\\s+)?(?:${escapedPattern})\\s+[—–-]\\s+(.+)$`).exec(name);
   if (!match) {
     throw new ReleaseSyncError(`Cannot derive a release title from GitHub release name ${JSON.stringify(name)}.`);
   }

@@ -6,8 +6,9 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import {
   CANDIDATE_V140,
-  RELEASE_NOTES_V140,
-  TAG_COMMIT_V140,
+  CANDIDATE_V150,
+  RELEASE_NOTES_V150,
+  TAG_COMMIT_V150,
   PAGE_PATHS,
   REPO_ROOT,
   readBaseline,
@@ -43,9 +44,9 @@ const CREATED_COMMIT_SHA = '3'.repeat(40);
 const CREATED_TREE_SHA = '4'.repeat(40);
 const EXISTING_HEAD_SHA = '5'.repeat(40);
 const EXISTING_TREE_SHA = '6'.repeat(40);
-const VERIFICATION_140 = {
-  bytes: CANDIDATE_V140.installer.sizeBytes,
-  sha256: CANDIDATE_V140.installer.sha256,
+const VERIFICATION_150 = {
+  bytes: CANDIDATE_V150.installer.sizeBytes,
+  sha256: CANDIDATE_V150.installer.sha256,
   digestChecked: true,
 };
 const REGRESSION_PASS = {
@@ -66,14 +67,14 @@ function createSiteTemp() {
   return dir;
 }
 
-function makePlan(siteRoot, candidateManifest = CANDIDATE_V140) {
+function makePlan(siteRoot, candidateManifest = CANDIDATE_V150) {
   return buildDeliveryPlan({
     siteRoot,
     localManifest: readBaseline(),
     candidateManifest,
-    verification: VERIFICATION_140,
+    verification: VERIFICATION_150,
     regressionTests: REGRESSION_PASS,
-    changelogEntry: { releaseNotes: RELEASE_NOTES_V140, tagCommit: TAG_COMMIT_V140 },
+    changelogEntry: { releaseNotes: RELEASE_NOTES_V150, tagCommit: TAG_COMMIT_V150 },
   });
 }
 
@@ -164,7 +165,7 @@ function makeApiCommit({
   };
 }
 
-function makeApiPr(number, branch = deriveBranchName(CANDIDATE_V140.release.version)) {
+function makeApiPr(number, branch = deriveBranchName(CANDIDATE_V150.release.version)) {
   return {
     number,
     state: 'open',
@@ -182,7 +183,7 @@ function makeExistingBranch({ baseFiles, planResult, overrides = {}, commitOverr
     sha: EXISTING_HEAD_SHA,
     treeSha: EXISTING_TREE_SHA,
     parentShas: [BASE_SHA],
-    message: derivePrTitle(CANDIDATE_V140),
+    message: derivePrTitle(CANDIDATE_V150),
     author: AUTOMATION_AUTHOR,
     committer: AUTOMATION_AUTHOR,
     ...commitOverrides,
@@ -240,7 +241,7 @@ function createGitHubMock({
     const branchMatch = /^\/git\/ref\/heads\/(.+)$/.exec(rest);
     if (method === 'GET' && branchMatch) {
       const branch = branchMatch[1];
-      if (existingBranch && branch === deriveBranchName(CANDIDATE_V140.release.version)) {
+      if (existingBranch && branch === deriveBranchName(CANDIDATE_V150.release.version)) {
         return responseJson({ ref: `refs/heads/${branch}`, object: { sha: existingBranch.headSha } });
       }
       return responseJson({ message: 'Not Found' }, { status: 404 });
@@ -336,22 +337,22 @@ test('delivery plan is isolated, includes all allowed targets, and preserves his
     const planResult = makePlan(site);
     assert.equal(planResult.status, 'update');
     const { plan, proposed } = planResult;
-    assert.equal(plan.branch, 'automation/echo-release-v1.4.0');
-    assert.equal(plan.prTitle, 'chore(release): sync ECHO Knowledge v1.4.0');
+    assert.equal(plan.branch, 'automation/echo-release-v1.5.0');
+    assert.equal(plan.prTitle, 'chore(release): sync ECHO Knowledge v1.5.0');
     assert.equal(plan.changedFiles[0], 'data/release.json');
     assert.deepEqual([...plan.changedFiles].sort(), [...DELIVERY_ALLOWED_FILES].sort());
     assert.equal(plan.checks.synchronizedPages, 7);
     assert.equal(plan.checks.idempotent, true);
     assert.equal(plan.checks.boundaryEnforced, true);
     for (const rel of PAGE_PATHS) {
-      assert.match(proposed[rel], /1\.4\.0/, rel);
+      assert.match(proposed[rel], /1\.5\.0/, rel);
     }
     const indexHtml = proposed['index.html'];
-    assert.ok(indexHtml.includes(CANDIDATE_V140.installer.sha256));
-    assert.ok(indexHtml.includes('ECHO.Knowledge_1.4.0_x64-setup.exe'));
+    assert.ok(indexHtml.includes(CANDIDATE_V150.installer.sha256));
+    assert.ok(indexHtml.includes('ECHO.Knowledge_1.5.0_x64-setup.exe'));
     assert.ok(!indexHtml.includes(readBaseline().installer.sha256));
-    assert.ok(indexHtml.includes(`data-copy-text="${CANDIDATE_V140.installer.sha256}"`));
-    assert.ok(proposed['data/release.json'].includes('"tag": "v1.4.0"'));
+    assert.ok(indexHtml.includes(`data-copy-text="${CANDIDATE_V150.installer.sha256}"`));
+    assert.ok(proposed['data/release.json'].includes('"tag": "v1.5.0"'));
     const historyStart = '<!-- Release v1.2.1 (Historical) -->';
     const historyEnd = '<div class="page-cta glass-elevated">';
     assert.ok(baseChangelog.includes(historyStart) && baseChangelog.includes(historyEnd));
@@ -393,43 +394,43 @@ test('delivery plan handles no-change and rejects downgrade, ambiguous metadata,
 
     assert.throws(() => buildDeliveryPlan({
       siteRoot: site,
-      localManifest: CANDIDATE_V140,
+      localManifest: CANDIDATE_V150,
       candidateManifest: baseline,
       verification: baselineVerification,
       regressionTests: REGRESSION_PASS,
     }), /Refusing downgrade/);
 
-    const ambiguous = structuredClone(CANDIDATE_V140);
+    const ambiguous = structuredClone(CANDIDATE_V150);
     ambiguous.release.title = 'Different Title';
     assert.throws(() => buildDeliveryPlan({
       siteRoot: site,
-      localManifest: CANDIDATE_V140,
+      localManifest: CANDIDATE_V150,
       candidateManifest: ambiguous,
-      verification: VERIFICATION_140,
+      verification: VERIFICATION_150,
       regressionTests: REGRESSION_PASS,
     }), /same stable version/);
 
     assert.throws(() => buildDeliveryPlan({
       siteRoot: site,
       localManifest: baseline,
-      candidateManifest: CANDIDATE_V140,
-      verification: { ...VERIFICATION_140, sha256: '0'.repeat(64) },
+      candidateManifest: CANDIDATE_V150,
+      verification: { ...VERIFICATION_150, sha256: '0'.repeat(64) },
       regressionTests: REGRESSION_PASS,
     }), /does not match candidate installer|does not match candidate/);
 
     assert.throws(() => buildDeliveryPlan({
       siteRoot: site,
       localManifest: baseline,
-      candidateManifest: CANDIDATE_V140,
-      verification: { ...VERIFICATION_140, bytes: 123 },
+      candidateManifest: CANDIDATE_V150,
+      verification: { ...VERIFICATION_150, bytes: 123 },
       regressionTests: REGRESSION_PASS,
     }), /does not match candidate installer/);
 
     assert.throws(() => buildDeliveryPlan({
       siteRoot: site,
       localManifest: baseline,
-      candidateManifest: CANDIDATE_V140,
-      verification: VERIFICATION_140,
+      candidateManifest: CANDIDATE_V150,
+      verification: VERIFICATION_150,
       regressionTests: { status: 'FAIL', tests: 60, passed: 59, failed: 1 },
     }), /Regression test result must be a passing run/);
 
@@ -460,13 +461,13 @@ test('plan artifacts are written outside the repository and independently revali
         assert.ok(!text.includes('GITHUB_TOKEN'));
       }
       assert.match(reportText, /PR description preview/);
-      assert.match(prBodyText, /\| Version \| `1\.3\.0` \| `1\.4\.0` \|/);
+      assert.match(prBodyText, /\| Version \| `1\.4\.0` \| `1\.5\.0` \|/);
 
       const validated = loadAndValidatePlanArtifacts({ planDir: outDir, siteRoot: site });
       assert.equal(validated.plan.status, 'update');
       assert.equal(validated.idempotent, true);
       assert.equal(validated.validation.ok, true);
-      assert.ok(validated.proposed['index.html'].includes(CANDIDATE_V140.installer.sha256));
+      assert.ok(validated.proposed['index.html'].includes(CANDIDATE_V150.installer.sha256));
 
       // Existing non-empty directories are refused without modifying them.
       assert.throws(() => writePlanArtifacts({ outDir, planResult }), /new or empty/);
@@ -545,7 +546,7 @@ test('tampered or stale plan artifacts are rejected before delivery', () => {
 
       const wrongVerification = copyPlan('wrong-verification', (dir) => {
         const plan = readPlan(dir);
-        plan.verification.sha256 = 'A'.repeat(64);
+        plan.verification.sha256 = 'B'.repeat(64);
         writePlan(dir, plan);
       });
       assert.throws(() => loadAndValidatePlanArtifacts({ planDir: wrongVerification, siteRoot: site }), /SHA-256 does not match candidate manifest/);
@@ -572,7 +573,7 @@ test('tampered or stale plan artifacts are rejected before delivery', () => {
       const staleSite = createSiteTemp();
       try {
         fs.copyFileSync(path.join(REPO_ROOT, 'data', 'release.json'), path.join(staleSite, 'data', 'release.json'));
-        fs.writeFileSync(path.join(staleSite, 'data', 'release.json'), `${JSON.stringify(CANDIDATE_V140, null, 2)}\n`, 'utf8');
+        fs.writeFileSync(path.join(staleSite, 'data', 'release.json'), `${JSON.stringify(CANDIDATE_V150, null, 2)}\n`, 'utf8');
         assert.throws(() => loadAndValidatePlanArtifacts({ planDir, siteRoot: staleSite }), /base manifest does not match/);
       } finally {
         cleanupSite(staleSite);
@@ -588,22 +589,22 @@ test('tampered or stale plan artifacts are rejected before delivery', () => {
 test('PR body includes release metadata, verification, validation, and escapes injected warnings', () => {
   const html = buildPullRequestBody({
     localManifest: readBaseline(),
-    candidateManifest: CANDIDATE_V140,
+    candidateManifest: CANDIDATE_V150,
     changedFiles: DELIVERY_ALLOWED_FILES,
-    verification: VERIFICATION_140,
+    verification: VERIFICATION_150,
     regressionTests: REGRESSION_PASS,
     warnings: ['Review <script>alert(1)</script> [click](https://evil.example) `tick`'],
   });
   assert.match(html, /\| Field \| Previous \| New \|/);
-  assert.match(html, /\| Version \| `1\.3\.0` \| `1\.4\.0` \|/);
-  assert.match(html, /\| Official tag \| `v1\.3\.0` \| `v1\.4\.0` \|/);
-  assert.match(html, /\| Release title \| UI Improvements &amp; Fluent Design \| DOCX Support \|/);
-  assert.match(html, /\| Published \(UTC\) \| `2026-11-29T09:02:34Z` \| `2026-11-30T13:40:36Z` \|/);
+  assert.match(html, /\| Version \| `1\.4\.0` \| `1\.5\.0` \|/);
+  assert.match(html, /\| Official tag \| `v1\.4\.0` \| `v1\.5\.0` \|/);
+  assert.match(html, /\| Release title \| DOCX Support \| Next Release \|/);
+  assert.match(html, /\| Published \(UTC\) \| `2026-11-30T13:40:36Z` \| `2026-12-01T12:00:00Z` \|/);
   assert.match(html, /Installer filename/);
-  assert.match(html, /ECHO\.Knowledge_1\.4\.0_x64-setup\.exe/);
+  assert.match(html, /ECHO\.Knowledge_1\.5\.0_x64-setup\.exe/);
   assert.match(html, /Windows x64/);
-  assert.match(html, /4076148 bytes/);
-  assert.ok(html.includes(CANDIDATE_V140.installer.sha256));
+  assert.match(html, /4080000 bytes/);
+  assert.ok(html.includes(CANDIDATE_V150.installer.sha256));
   assert.match(html, /Files changed: 8/);
   assert.match(html, /Synchronized pages: 7 of 7/);
   assert.match(html, /Official GitHub digest compared: yes/);
@@ -634,7 +635,7 @@ test('publishing creates one deterministic branch and pull request without touch
       fetchImpl: mock.fetchImpl,
     });
     assert.equal(result.status, 'created_pr');
-    assert.equal(result.branch, 'automation/echo-release-v1.4.0');
+    assert.equal(result.branch, 'automation/echo-release-v1.5.0');
     assert.equal(result.branchCreated, true);
     assert.equal(result.commitSha, CREATED_COMMIT_SHA);
     assert.equal(result.prNumber, 101);
@@ -667,24 +668,24 @@ test('publishing creates one deterministic branch and pull request without touch
 
     const commitPost = writes.find((request) => request.pathAndQuery.endsWith('/git/commits'));
     assert.deepEqual(commitPost.body.parents, [BASE_SHA]);
-    assert.equal(commitPost.body.message, 'chore(release): sync ECHO Knowledge v1.4.0');
+    assert.equal(commitPost.body.message, 'chore(release): sync ECHO Knowledge v1.5.0');
     assert.equal(commitPost.body.author.email, AUTOMATION_AUTHOR.email);
     assert.equal(commitPost.body.committer.email, AUTOMATION_AUTHOR.email);
 
     const refPost = writes.find((request) => request.pathAndQuery.endsWith('/git/refs'));
-    assert.equal(refPost.body.ref, 'refs/heads/automation/echo-release-v1.4.0');
+    assert.equal(refPost.body.ref, 'refs/heads/automation/echo-release-v1.5.0');
     assert.equal(refPost.body.sha, CREATED_COMMIT_SHA);
     assert.ok(!refPost.body.ref.includes('refs/heads/main'));
 
     const prPost = writes.find((request) => request.pathAndQuery.endsWith('/pulls'));
-    assert.equal(prPost.body.title, 'chore(release): sync ECHO Knowledge v1.4.0');
-    assert.equal(prPost.body.head, 'automation/echo-release-v1.4.0');
+    assert.equal(prPost.body.title, 'chore(release): sync ECHO Knowledge v1.5.0');
+    assert.equal(prPost.body.head, 'automation/echo-release-v1.5.0');
     assert.equal(prPost.body.base, 'main');
     assert.equal(prPost.body.draft, false);
     assert.match(prPost.body.body, /Previous/);
-    assert.match(prPost.body.body, /v1\.3\.0/);
     assert.match(prPost.body.body, /v1\.4\.0/);
-    assert.ok(prPost.body.body.includes(CANDIDATE_V140.installer.sha256));
+    assert.match(prPost.body.body, /v1\.5\.0/);
+    assert.ok(prPost.body.body.includes(CANDIDATE_V150.installer.sha256));
     assert.ok(!prPost.body.body.includes(token));
     assert.ok(!JSON.stringify(writes.map((request) => request.body)).includes(token));
     assert.ok(!JSON.stringify(writes.map((request) => request.body)).includes(ctx.site));
@@ -734,8 +735,8 @@ test('existing verified automation branch is reused and its single open PR is up
     const patches = mock.requests.filter((request) => request.method === 'PATCH');
     assert.equal(patches.length, 1);
     assert.equal(patches[0].pathAndQuery, `/repos/${WEBSITE_REPOSITORY}/pulls/77`);
-    assert.equal(patches[0].body.title, 'chore(release): sync ECHO Knowledge v1.4.0');
-    assert.ok(patches[0].body.body.includes(CANDIDATE_V140.installer.sha256));
+    assert.equal(patches[0].body.title, 'chore(release): sync ECHO Knowledge v1.5.0');
+    assert.ok(patches[0].body.body.includes(CANDIDATE_V150.installer.sha256));
     assert.ok(!patches[0].body.body.includes(token));
   } finally {
     cleanupDelivery(ctx);
@@ -743,7 +744,7 @@ test('existing verified automation branch is reused and its single open PR is up
 });
 
 function inspectBranch({ ctx, existingBranch }) {
-  const branch = deriveBranchName(CANDIDATE_V140.release.version);
+  const branch = deriveBranchName(CANDIDATE_V150.release.version);
   const baseTree = { sha: BASE_TREE_SHA, entries: makeTreeEntries(ctx.baseFiles) };
   // The real client normalizes API commits to string parent SHAs and treeSha.
   const api = existingBranch.commit;
@@ -766,7 +767,7 @@ function inspectBranch({ ctx, existingBranch }) {
     branch,
     changedFiles: ctx.planResult.plan.changedFiles,
     proposed: ctx.planResult.proposed,
-    expectedMessage: derivePrTitle(CANDIDATE_V140),
+    expectedMessage: derivePrTitle(CANDIDATE_V150),
   });
 }
 
@@ -1074,7 +1075,7 @@ test('CLI --plan and --deliver enforce local preflight and token gates without n
           timeout: 60000,
         });
         assert.equal(noChangeResult.status, 0, noChangeResult.stderr);
-        assert.match(noChangeResult.stdout, /NO CHANGE: plan records v1\.3\.0 is already synchronized/);
+        assert.match(noChangeResult.stdout, /NO CHANGE: plan records v1\.4\.0 is already synchronized/);
       } finally {
         removeTempDir(noChangeParent);
       }

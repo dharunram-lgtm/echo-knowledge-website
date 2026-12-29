@@ -40,8 +40,32 @@ import {
   snapshotPages,
 } from './helpers.mjs';
 
-const candidate = structuredClone(CANDIDATE_V140);
+const candidate = structuredClone(CANDIDATE_V150);
 const baseline = readBaseline();
+
+const MANIFEST_V130 = {
+  schemaVersion: 1,
+  product: 'ECHO Knowledge',
+  channel: 'stable',
+  source: { repository: 'dharunram-lgtm/Echo_Knowledge' },
+  release: {
+    id: 462216637,
+    tag: 'v1.3.0',
+    version: '1.3.0',
+    title: 'UI Improvements & Fluent Design',
+    publishedAt: '2026-11-29T09:02:34Z',
+    releaseUrl: 'https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.3.0',
+    releaseNotesUrl: 'https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.3.0',
+  },
+  installer: {
+    assetId: 809999999,
+    filename: 'ECHO.Knowledge_1.3.0_x64-setup.exe',
+    architecture: 'Windows x64',
+    sizeBytes: 4247232,
+    sha256: '1111111111111111111111111111111111111111111111111111111111111111',
+    downloadUrl: 'https://github.com/dharunram-lgtm/Echo_Knowledge/releases/download/v1.3.0/ECHO.Knowledge_1.3.0_x64-setup.exe',
+  },
+};
 
 function cloneManifest() {
   return structuredClone(baseline);
@@ -63,9 +87,12 @@ test('semantic versions: strict stable parsing and deterministic numeric compari
   for (const invalid of ['v1.3.0', '1.3', '1.3.0-rc.1', '1.3.0+build', '01.2.3', '1.02.3', '1.2.03', ' 1.3.0', '', '1.3.0\n', '1.3.0.0', 'a.b.c']) {
     assert.equal(parseStableVersion(invalid), null, `expected invalid version ${JSON.stringify(invalid)}`);
   }
-  for (const invalid of ['1.3.0', 'V1.3.0', 'v1.3', 'v1.3.0-rc.1', 'v01.2.3', 'release-v1.3.0', 'v1.3.0 ']) {
+  for (const invalid of ['1.3.0', 'V1.3.0', 'v1.3', 'v1.3.0-rc.1', 'v1.3.0-alpha', 'v1.3.0-beta.1', 'v1.3.0-preview', 'v1.3.0-dev', 'v1.3.0-nightly', 'v1.3.0-snapshot', 'v01.2.3', 'release-v1.3.0', 'v1.3.0 ']) {
     assert.equal(parseStableTag(invalid), null, `expected invalid tag ${JSON.stringify(invalid)}`);
   }
+  assert.deepEqual(parseStableTag('v1.5.1-multiaiintegeration'), {
+    tag: 'v1.5.1-multiaiintegeration', version: '1.5.1', major: 1, minor: 5, patch: 1,
+  });
   assert.equal(compareVersions('v1.10.0', 'v1.9.9'), 1);
   assert.equal(compareVersions('1.9.9', 'v1.10.0'), -1);
   assert.equal(compareVersions('v1.3.0', '1.3.0'), 0);
@@ -155,12 +182,12 @@ test('manifest validation rejects malformed and unsafe values with field-specifi
 
 test('template rendering is strict and rejects markup, control characters, and unknown tokens', () => {
   assert.equal(
-    renderTemplate('Download {tag} ({title}) for {architecture} — {date} · {filename} · {sizeDetailed}', baseline),
+    renderTemplate('Download {tag} ({title}) for {architecture} — {date} · {filename} · {sizeDetailed}', MANIFEST_V130),
     'Download v1.3.0 (UI Improvements & Fluent Design) for Windows x64 — November 29, 2026 · ECHO.Knowledge_1.3.0_x64-setup.exe · 4,247,232 bytes (4.05 MiB)',
   );
-  assert.equal(renderTemplate('{version-number}', baseline), '1.3.0');
-  assert.equal(renderTemplate('{datetime}', baseline), '2026-11-29');
-  assert.ok(renderTemplate('{sha256}', baseline) === baseline.installer.sha256);
+  assert.equal(renderTemplate('{version-number}', MANIFEST_V130), '1.3.0');
+  assert.equal(renderTemplate('{datetime}', MANIFEST_V130), '2026-11-29');
+  assert.ok(renderTemplate('{sha256}', MANIFEST_V130) === MANIFEST_V130.installer.sha256);
   assert.throws(() => renderTemplate('{unknown}', baseline), /Unknown template token/);
   assert.throws(() => renderTemplate('{tag', baseline), /unmatched brace/);
   assert.throws(() => renderTemplate('tag}', baseline), /unmatched brace/);
@@ -186,7 +213,7 @@ test('marker rendering updates explicit targets only and is idempotent', () => {
     '<a href="https://example.com/old" data-release-field="release-notes-url">Notes</a>',
     '<button type="button" data-copy-text="old" data-release-field="sha256-copy">Copy</button>',
   ].join('\n');
-  const result = renderHtml(snippet, baseline, 'test');
+  const result = renderHtml(snippet, MANIFEST_V130, 'test');
   assert.deepEqual(result.errors, []);
   assert.equal(result.changed, true);
   assert.ok(result.mismatches.length > 0);
@@ -196,14 +223,14 @@ test('marker rendering updates explicit targets only and is idempotent', () => {
   assert.ok(result.output.includes('>ECHO.Knowledge_1.3.0_x64-setup.exe</code>'));
   assert.ok(result.output.includes('>4,247,232 bytes</span>'));
   assert.ok(result.output.includes('>4,247,232 bytes (4.05 MiB)</span>'));
-  assert.ok(result.output.includes(`>${baseline.installer.sha256}</code>`));
+  assert.ok(result.output.includes(`>${MANIFEST_V130.installer.sha256}</code>`));
   assert.ok(result.output.includes('>Windows x64</span>'));
-  assert.ok(result.output.includes(`href="${baseline.installer.downloadUrl}"`));
-  assert.ok(result.output.includes(`href="${baseline.release.releaseUrl}"`));
-  assert.ok(result.output.includes(`href="${baseline.release.releaseNotesUrl}"`));
-  assert.ok(result.output.includes(`data-copy-text="${baseline.installer.sha256}"`));
+  assert.ok(result.output.includes(`href="${MANIFEST_V130.installer.downloadUrl}"`));
+  assert.ok(result.output.includes(`href="${MANIFEST_V130.release.releaseUrl}"`));
+  assert.ok(result.output.includes(`href="${MANIFEST_V130.release.releaseNotesUrl}"`));
+  assert.ok(result.output.includes(`data-copy-text="${MANIFEST_V130.installer.sha256}"`));
 
-  const second = renderHtml(result.output, baseline, 'test');
+  const second = renderHtml(result.output, MANIFEST_V130, 'test');
   assert.deepEqual(second.errors, []);
   assert.deepEqual(second.mismatches, []);
   assert.equal(second.changed, false);
@@ -218,11 +245,11 @@ test('attribute override markers update meta/alt text with proper escaping', () 
     '<meta name="description" content="old" data-release-field="version" data-release-attr="content" data-release-template="ECHO {tag}: {title} &amp; &quot;quoted&quot;">',
     '<img src="x.png" alt="old" data-release-field="version" data-release-attr="alt" data-release-template="ECHO Knowledge {tag} screenshot">',
   ].join('\n');
-  const result = renderHtml(html, baseline, 'test');
+  const result = renderHtml(html, MANIFEST_V130, 'test');
   assert.deepEqual(result.errors, []);
   assert.ok(result.output.includes('content="ECHO v1.3.0: UI Improvements &amp; Fluent Design &amp; &quot;quoted&quot;"'));
   assert.ok(result.output.includes('alt="ECHO Knowledge v1.3.0 screenshot"'));
-  const second = renderHtml(result.output, baseline, 'test');
+  const second = renderHtml(result.output, MANIFEST_V130, 'test');
   assert.equal(second.changed, false);
   assert.deepEqual(second.mismatches, []);
 });
@@ -284,8 +311,8 @@ test('JSON-LD sync updates current-release metadata while preserving historical 
   const indexOut = renderHtml(index, candidate, 'index.html').output;
   const indexLd = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(indexOut)[1]);
   const software = indexLd['@graph'].find((node) => node['@type'] === 'SoftwareApplication');
-  assert.equal(software.softwareVersion, '1.4.0');
-  assert.equal(software.datePublished, '2026-11-30');
+  assert.equal(software.softwareVersion, '1.5.0');
+  assert.equal(software.datePublished, '2026-12-01');
   assert.equal(software.downloadUrl, candidate.installer.downloadUrl);
   assert.equal(software.installUrl, candidate.release.releaseUrl);
 
@@ -294,17 +321,17 @@ test('JSON-LD sync updates current-release metadata while preserving historical 
   const docsLd = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(docsOut)[1]);
   const article = docsLd['@graph'].find((node) => node['@type'] === 'TechArticle');
   assert.equal(article.datePublished, '2026-11-13');
-  assert.equal(article.dateModified, '2026-11-30');
-  assert.equal(article.headline, 'Getting started with ECHO Knowledge v1.4.0');
-  assert.ok(article.description.startsWith('Install ECHO Knowledge v1.4.0 on Windows 10 or 11'));
+  assert.equal(article.dateModified, '2026-12-01');
+  assert.equal(article.headline, 'Getting started with ECHO Knowledge v1.5.0');
+  assert.ok(article.description.startsWith('Install ECHO Knowledge v1.5.0 on Windows 10 or 11'));
 
   const privacy = fs.readFileSync(path.join(REPO_ROOT, 'privacy/index.html'), 'utf8');
   const privacyOut = renderHtml(privacy, candidate, 'privacy/index.html').output;
   const privacyLd = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(privacyOut)[1]);
   const webpage = privacyLd['@graph'].find((node) => node['@type'] === 'WebPage');
   const website = privacyLd['@graph'].find((node) => node['@type'] === 'WebSite');
-  assert.equal(webpage.name, 'Privacy & Security (v1.4.0) — ECHO Knowledge for Windows');
-  assert.equal(webpage.dateModified, '2026-11-30');
+  assert.equal(webpage.name, 'Privacy & Security (v1.5.0) — ECHO Knowledge for Windows');
+  assert.equal(webpage.dateModified, '2026-12-01');
   assert.equal(website.name, 'ECHO Knowledge');
 });
 
@@ -329,7 +356,7 @@ test('apply renders a new release into the seven pages, preserves history, and i
   const dir = copyPagesToTemp();
   try {
     const before = snapshotPages(REPO_ROOT);
-    const first = renderSite(dir, candidate, { write: true, changelogEntry: { releaseNotes: RELEASE_NOTES_V140, tagCommit: TAG_COMMIT_V140 } });
+    const first = renderSite(dir, candidate, { write: true, changelogEntry: { releaseNotes: RELEASE_NOTES_V150, tagCommit: TAG_COMMIT_V150 } });
     assert.equal(first.written, true);
     assert.equal(first.pages, 7);
     assert.deepEqual(first.changedFiles, PAGE_PATHS);
@@ -337,26 +364,27 @@ test('apply renders a new release into the seven pages, preserves history, and i
     const rendered = snapshotPages(dir);
     for (const rel of PAGE_PATHS) {
       assert.notEqual(rendered[rel], before[rel]);
-      assert.ok(rendered[rel].includes('v1.4.0'), `${rel}: missing v1.4.0`);
+      assert.ok(rendered[rel].includes('v1.5.0'), `${rel}: missing v1.5.0`);
       const check = renderHtml(rendered[rel], candidate, rel);
       assert.deepEqual(check.errors, []);
       assert.deepEqual(check.mismatches, []);
       assert.deepEqual(check.jsonldMismatches, []);
       assert.equal(check.changed, false);
     }
-    assert.deepEqual(validateSite(dir, candidate, { changelogEntry: { releaseNotes: RELEASE_NOTES_V140, tagCommit: TAG_COMMIT_V140 } }).errors, []);
+    assert.deepEqual(validateSite(dir, candidate, { changelogEntry: { releaseNotes: RELEASE_NOTES_V150, tagCommit: TAG_COMMIT_V150 } }).errors, []);
 
-    const second = renderSite(dir, candidate, { write: true, changelogEntry: { releaseNotes: RELEASE_NOTES_V140, tagCommit: TAG_COMMIT_V140 } });
+    const second = renderSite(dir, candidate, { write: true, changelogEntry: { releaseNotes: RELEASE_NOTES_V150, tagCommit: TAG_COMMIT_V150 } });
     assert.equal(second.written, false);
     assert.deepEqual(second.changedFiles, []);
     assert.deepEqual(snapshotPages(dir), rendered);
 
     // The new release entry is generated from official notes and commit.
-    assert.ok(rendered['changelog/index.html'].includes('DOCX Support'));
-    assert.ok(rendered['changelog/index.html'].includes('d04373d5aff234cf681e1868e6149d3cca97bc66'));
+    assert.ok(rendered['changelog/index.html'].includes('Next Release'));
+    assert.ok(rendered['changelog/index.html'].includes(TAG_COMMIT_V150));
+    assert.ok(rendered['changelog/index.html'].includes('v1.4.0 (Previous)'));
     assert.ok(rendered['changelog/index.html'].includes('v1.3.0 (Previous)'));
     assert.ok(rendered['changelog/index.html'].includes('v1.3.0 — UI Improvements &amp; Fluent Design'));
-    assert.ok(rendered['index.html'].includes('d04373d5aff234cf681e1868e6149d3cca97bc66'));
+    assert.ok(rendered['index.html'].includes(TAG_COMMIT_V150));
     assert.ok(rendered['index.html'].includes('v1.3.0 — UI Improvements &amp; Fluent Design'));
 
     // Historical changelog entries are byte-for-byte untouched.
@@ -392,15 +420,7 @@ test('apply renders a new release into the seven pages, preserves history, and i
 test('changelog generation preserves consecutive releases without silently reusing content', () => {
   const dir = copyPagesToTemp();
   try {
-    const entry140 = { releaseNotes: RELEASE_NOTES_V140, tagCommit: TAG_COMMIT_V140 };
     const entry150 = { releaseNotes: RELEASE_NOTES_V150, tagCommit: TAG_COMMIT_V150 };
-    const v140 = renderSite(dir, CANDIDATE_V140, { write: true, changelogEntry: entry140 });
-    assert.equal(v140.written, true);
-    const after140 = snapshotPages(dir);
-    assert.ok(after140['changelog/index.html'].includes('v1.3.0 (Previous)'));
-    assert.ok(after140['changelog/index.html'].includes(TAG_COMMIT_V140));
-    assert.ok(after140['changelog/index.html'].includes('71de783'));
-
     const v150 = renderSite(dir, CANDIDATE_V150, { write: true, changelogEntry: entry150 });
     assert.equal(v150.written, true);
     const after150 = snapshotPages(dir);
@@ -428,7 +448,7 @@ test('changelog generation preserves consecutive releases without silently reusi
 test('changelog generation never reuses previous-release prose and requires official highlights', () => {
   const dir = copyPagesToTemp();
   try {
-    const entry = { releaseNotes: RELEASE_NOTES_V140, tagCommit: TAG_COMMIT_V140 };
+    const entry = { releaseNotes: RELEASE_NOTES_V150, tagCommit: TAG_COMMIT_V150 };
     const before = snapshotPages(dir);
     const result = renderSite(dir, candidate, { write: true, changelogEntry: entry });
     assert.equal(result.written, true);
@@ -436,29 +456,27 @@ test('changelog generation never reuses previous-release prose and requires offi
 
     // New release entry is generated purely from the official notes and tag commit.
     const changelog = rendered['changelog/index.html'];
-    const newStart = changelog.indexOf('<section id="v1-4-0"');
+    const newStart = changelog.indexOf('<section id="v1-5-0"');
     const newEnd = changelog.indexOf('</section>', newStart);
     assert.ok(newStart >= 0 && newEnd > newStart);
     const newSection = changelog.slice(newStart, newEnd);
-    assert.ok(newSection.includes('DOCX Support'));
-    assert.ok(newSection.includes(TAG_COMMIT_V140));
-    assert.ok(newSection.includes('Native Word (<code>.docx</code>) Support'));
-    assert.ok(newSection.includes('Legacy <code>.doc</code> format is not supported.'));
-    assert.ok(!newSection.includes('71de783'), 'new entry must not reuse the previous release commit');
-    assert.ok(!newSection.includes('Fluent Glass'), 'new entry must not reuse previous release prose');
+    assert.ok(newSection.includes('Next Release'));
+    assert.ok(newSection.includes(TAG_COMMIT_V150));
+    assert.ok(newSection.includes('New Feature:'));
+    assert.ok(!newSection.includes(TAG_COMMIT_V140), 'new entry must not reuse the previous release commit');
+    assert.ok(!newSection.includes('DOCX Support'), 'new entry must not reuse previous release prose');
 
     // Demoted previous release keeps its own values instead of the new release's marker values.
-    const oldStart = changelog.indexOf('<section id="v1-3-0"');
+    const oldStart = changelog.indexOf('<section id="v1-4-0"');
     const oldEnd = changelog.indexOf('</section>', oldStart);
     const oldSection = changelog.slice(oldStart, oldEnd);
-    assert.ok(oldSection.includes('v1.3.0 — UI Improvements &amp; Fluent Design'));
-    assert.ok(oldSection.includes('datetime="2026-11-29"'));
-    assert.ok(oldSection.includes('4,247,232 bytes'));
-    assert.ok(oldSection.includes('ECHO.Knowledge_1.3.0_x64-setup.exe'));
-    assert.ok(oldSection.includes('Commit 71de783'));
-    assert.ok(oldSection.includes('Windows 11 Fluent Glass UI'));
+    assert.ok(oldSection.includes('v1.4.0 — DOCX Support'));
+    assert.ok(oldSection.includes('datetime="2026-11-30"'));
+    assert.ok(oldSection.includes('4,076,148 bytes'));
+    assert.ok(oldSection.includes('ECHO.Knowledge_1.4.0_x64-setup.exe'));
+    assert.ok(oldSection.includes(TAG_COMMIT_V140));
     assert.ok(!oldSection.includes('data-release-field='), 'demoted history must be static');
-    assert.ok(!oldSection.includes(TAG_COMMIT_V140));
+    assert.ok(!oldSection.includes(TAG_COMMIT_V150));
 
     // Homepage: new bullets from official notes; demoted entry keeps its bullets and commit.
     const homepage = rendered['index.html'];
@@ -466,15 +484,13 @@ test('changelog generation never reuses previous-release prose and requires offi
     const firstItemStart = homepage.indexOf('<div class="changelog-item', listStart);
     const secondItemStart = homepage.indexOf('<div class="changelog-item', firstItemStart + 1);
     const firstItem = homepage.slice(firstItemStart, secondItemStart);
-    assert.ok(firstItem.includes('DOCX Support'));
-    assert.ok(firstItem.includes(TAG_COMMIT_V140));
-    assert.ok(firstItem.includes('Native Word (.docx) Support'));
-    assert.ok(firstItem.includes('Full Pipeline Integration'));
-    assert.ok(!firstItem.includes('71de783'), 'homepage latest item must not reuse the previous commit');
-    assert.ok(!firstItem.includes('Fluent Glass'), 'homepage latest item must not reuse previous bullets');
+    assert.ok(firstItem.includes('Next Release'));
+    assert.ok(firstItem.includes(TAG_COMMIT_V150));
+    assert.ok(firstItem.includes('New Feature'));
+    assert.ok(!firstItem.includes(TAG_COMMIT_V140), 'homepage latest item must not reuse the previous commit');
+    assert.ok(!firstItem.includes('DOCX Support'), 'homepage latest item must not reuse previous bullets');
     const rest = homepage.slice(secondItemStart);
-    assert.ok(rest.includes('Commit 71de783'));
-    assert.ok(rest.includes('Windows 11 Mica-inspired Fluent Glass UI'));
+    assert.ok(rest.includes(TAG_COMMIT_V140));
 
     for (const rel of PAGE_PATHS) {
       if (rel === 'changelog/index.html' || rel === 'index.html') continue;
@@ -488,7 +504,7 @@ test('changelog generation never reuses previous-release prose and requires offi
       assert.throws(
         () => renderSite(fresh, candidate, {
           write: true,
-          changelogEntry: { releaseNotes: '## ECHO Knowledge v1.4.0 — DOCX Support\n\nNo highlight section here.\n', tagCommit: TAG_COMMIT_V140 },
+          changelogEntry: { releaseNotes: '## ECHO Knowledge v1.5.0 — Next Release\n\nNo highlight section here.\n', tagCommit: TAG_COMMIT_V150 },
         }),
         (error) => error instanceof ReleaseSyncError && /no parseable "### Highlights"/.test(error.message),
       );
@@ -560,12 +576,12 @@ test('validateSite reports stale, conflicting, missing, and historical regressio
       /changelog\/index\.html: historical section "v1-2-1"/,
     );
     errorsFor(
-      () => mutate('index.html', (html) => html.replace(/"softwareVersion": "1\.3\.0"/, '"softwareVersion": "1.2.0"')),
-      /index\.html: JSON-LD SoftwareApplication\.softwareVersion expected "1\.3\.0", actual "1\.2\.0"/,
+      () => mutate('index.html', (html) => html.replace(/"softwareVersion": "1\.4\.0"/, '"softwareVersion": "1.2.0"')),
+      /index\.html: JSON-LD SoftwareApplication\.softwareVersion expected "1\.4\.0", actual "1\.2\.0"/,
     );
     errorsFor(
-      () => mutate('privacy/index.html', (html) => html.replace('Privacy &amp; Security · v1.3.0</span>', 'Privacy &amp; Security · v1.2.9</span>')),
-      /privacy\/index\.html: field="version" expected "Privacy & Security · v1\.3\.0", actual "Privacy & Security · v1\.2\.9"/,
+      () => mutate('privacy/index.html', (html) => html.replace('Privacy &amp; Security · v1.4.0</span>', 'Privacy &amp; Security · v1.2.9</span>')),
+      /privacy\/index\.html: field="version" expected "Privacy & Security · v1\.4\.0", actual "Privacy & Security · v1\.2\.9"/,
     );
   } finally {
     removeTempDir(dir);

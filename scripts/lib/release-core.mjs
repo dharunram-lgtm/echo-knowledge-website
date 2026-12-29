@@ -33,13 +33,15 @@ export class ReleaseSyncError extends Error {
 
 const NUMERIC_ID = '(?:0|[1-9]\\d*)';
 const VERSION_RE = new RegExp(`^(${NUMERIC_ID})\\.(${NUMERIC_ID})\\.(${NUMERIC_ID})$`);
-const TAG_RE = new RegExp(`^v(${NUMERIC_ID})\\.(${NUMERIC_ID})\\.(${NUMERIC_ID})$`);
+const TAG_RE = new RegExp(`^v(${NUMERIC_ID})\\.(${NUMERIC_ID})\\.(${NUMERIC_ID})(?:-([A-Za-z][A-Za-z0-9]*))?$`);
+const PRERELEASE_SUFFIX_RE = /^(?:alpha|beta|rc|pre|prerelease|preview|dev|nightly|snapshot|canary|wip|draft)(?:\d|$)/i;
 
 function parseParts(match, tag) {
   const major = Number(match[1]);
   const minor = Number(match[2]);
   const patch = Number(match[3]);
   if (![major, minor, patch].every(Number.isSafeInteger)) return null;
+  if (match[4] && PRERELEASE_SUFFIX_RE.test(match[4])) return null;
   return {
     tag: tag === undefined ? `v${major}.${minor}.${patch}` : tag,
     version: `${major}.${minor}.${patch}`,

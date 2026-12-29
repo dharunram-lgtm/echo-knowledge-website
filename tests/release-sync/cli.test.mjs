@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import {
-  CANDIDATE_V140,
+  CANDIDATE_V150,
   PAGE_PATHS,
   REPO_ROOT,
   copyPagesToTemp,
@@ -52,6 +52,7 @@ test('CLI --help documents modes, exits 0, and does not write files', () => {
 });
 
 test('CLI no-argument default and --check are safe, offline, read-only checks', () => {
+  const baseline = readBaseline();
   const before = snapshotPages(REPO_ROOT);
   for (const args of [[], ['--check']]) {
     const result = run(SYNC, args, {
@@ -59,7 +60,7 @@ test('CLI no-argument default and --check are safe, offline, read-only checks', 
     });
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /OK: 7 static pages are synchronized/);
-    assert.match(result.stdout, /v1\.3\.0/);
+    assert.ok(result.stdout.includes(baseline.release.tag));
     assert.doesNotMatch(result.stdout + result.stderr, /ghp_do_not_print_this_token_value/);
   }
   assert.deepEqual(snapshotPages(REPO_ROOT), before);
@@ -132,7 +133,7 @@ test('validate-release reports file/field/reason and exits non-zero for stale or
 test('CLI apply/validate round-trip updates a temp site idempotently and keeps the repo untouched', () => {
   const baseline = readBaseline();
   const site = copyPagesToTemp();
-  const { dir, file } = writeTempJson('candidate-release.json', CANDIDATE_V140);
+  const { dir, file } = writeTempJson('candidate-release.json', CANDIDATE_V150);
   const repoBefore = snapshotPages(REPO_ROOT);
   try {
     const notYet = run(SYNC, ['--check', '--manifest', file, '--site-root', site]);
@@ -141,10 +142,10 @@ test('CLI apply/validate round-trip updates a temp site idempotently and keeps t
 
     const first = run(SYNC, ['--apply', file, '--site-root', site]);
     assert.equal(first.status, 0, first.stderr);
-    assert.match(first.stdout, /Applied v1\.4\.0/);
+    assert.match(first.stdout, /Applied v1\.5\.0/);
     assert.match(first.stdout, /7 of 7 pages/);
     for (const rel of PAGE_PATHS) {
-      assert.ok(fs.readFileSync(path.join(site, rel), 'utf8').includes('v1.4.0'), rel);
+      assert.ok(fs.readFileSync(path.join(site, rel), 'utf8').includes('v1.5.0'), rel);
     }
 
     const second = run(SYNC, ['--apply', file, '--site-root', site]);
@@ -171,8 +172,8 @@ test('CLI apply/validate round-trip updates a temp site idempotently and keeps t
 test('CLI --apply rejects invalid manifests without changing any page', () => {
   const site = copyPagesToTemp();
   const { dir, file } = writeTempJson('broken-release.json', {
-    ...structuredClone(CANDIDATE_V140),
-    installer: { ...CANDIDATE_V140.installer, sha256: 'not-a-hash' },
+    ...structuredClone(CANDIDATE_V150),
+    installer: { ...CANDIDATE_V150.installer, sha256: 'not-a-hash' },
   });
   try {
     const before = snapshotPages(site);
