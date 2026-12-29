@@ -6,20 +6,20 @@
     "repository": "dharunram-lgtm/Echo_Knowledge"
   },
   "release": {
-    "id": 463425207,
-    "tag": "v1.4.0",
-    "version": "1.4.0",
-    "title": "DOCX Support",
-    "publishedAt": "2026-11-30T13:40:36Z",
-    "releaseUrl": "https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.4.0",
-    "releaseNotesUrl": "https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.4.0"
+    "id": 502060039,
+    "tag": "v1.5.1-multiaiintegeration",
+    "version": "1.5.1",
+    "title": "Multi-AI Integration",
+    "publishedAt": "2026-12-29T08:08:15Z",
+    "releaseUrl": "https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.5.1-multiaiintegeration",
+    "releaseNotesUrl": "https://github.com/dharunram-lgtm/Echo_Knowledge/releases/tag/v1.5.1-multiaiintegeration"
   },
   "installer": {
-    "assetId": 812845006,
-    "filename": "ECHO.Knowledge_1.4.0_x64-setup.exe",
+    "assetId": 963734285,
+    "filename": "ECHO.Knowledge_1.5.1_x64-setup.exe",
     "architecture": "Windows x64",
-    "sizeBytes": 4076148,
-    "sha256": "6D3070F3B703A6C38FFE83DFF1BE0A85C4A717FD77308786434DAC230C95A4EB",
-    "downloadUrl": "https://github.com/dharunram-lgtm/Echo_Knowledge/releases/download/v1.4.0/ECHO.Knowledge_1.4.0_x64-setup.exe"
+    "sizeBytes": 4763921,
+    "sha256": "877C09E20722C42D1BC2A268ED32C99352BC9CF140CBAD24A743A1035F3CEE4A",
+    "downloadUrl": "https://github.com/dharunram-lgtm/Echo_Knowledge/releases/download/v1.5.1-multiaiintegeration/ECHO.Knowledge_1.5.1_x64-setup.exe"
   }
 }
